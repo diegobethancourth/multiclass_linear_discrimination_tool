@@ -1,0 +1,116 @@
+{
+  "status": "FROZEN by WS2 - do not refit; evaluate once on Test (WS3)",
+  "selected_model": {
+    "formulation": "Logistic regression, one-vs-one (OvO)",
+    "scaler": "standard",
+    "params": {
+      "C": 100.0
+    },
+    "pipeline_repr": "Pipeline(steps=[('scaler', StandardScaler()),\n                ('clf',\n                 OneVsOneClassifier(estimator=LogisticRegression(C=100.0,\n                                                                 max_iter=2000,\n                                                                 random_state=42)))])"
+  },
+  "selection_rule": "Highest Validation macro-F1 among converged linear candidates; ties broken by Validation accuracy.",
+  "validation_metrics": {
+    "val_acc": 0.9246676514032496,
+    "val_macro_f1": 0.9350951882599512,
+    "val_bal_acc": 0.9345790001968683,
+    "val_log_loss": NaN,
+    "train_acc": 0.9298523206751055
+  },
+  "best_lda_alternative": {
+    "params": {
+      "solver": "lsqr",
+      "shrinkage": 0.6
+    },
+    "val_acc": 0.9049729197439685,
+    "val_macro_f1": 0.9196588216620383
+  },
+  "fit_data": "DryBean_Train.csv only (9,480 rows); Test never loaded by WS2",
+  "n_configurations_evaluated": 145,
+  "multinomial_runner_up": {
+    "params": {
+      "C": 100.0,
+      "penalty": "L2"
+    },
+    "val_acc": 0.9217134416543574,
+    "val_macro_f1": 0.9322603655592167
+  },
+  "l1_sparse_model": {
+    "C": 0.1,
+    "kept": [
+      "Area",
+      "MajorAxisLength",
+      "MinorAxisLength",
+      "AspectRation",
+      "Eccentricity",
+      "ConvexArea",
+      "Extent",
+      "Solidity",
+      "roundness",
+      "ShapeFactor1",
+      "ShapeFactor2",
+      "ShapeFactor4"
+    ],
+    "dropped": [
+      "Perimeter",
+      "EquivDiameter",
+      "Compactness",
+      "ShapeFactor3"
+    ],
+    "val_macro_f1": 0.9283187785287288
+  },
+  "mcnemar_validation": [
+    {
+      "comparison": "Selected vs Multinomial logistic (runner-up)",
+      "selected_right_other_wrong": 16,
+      "selected_wrong_other_right": 10,
+      "exact_mcnemar_p": 0.32693958282470703
+    },
+    {
+      "comparison": "Selected vs Best LDA",
+      "selected_right_other_wrong": 71,
+      "selected_wrong_other_right": 31,
+      "exact_mcnemar_p": 9.307650827247333e-05
+    },
+    {
+      "comparison": "Selected vs Gaussian NB baseline",
+      "selected_right_other_wrong": 90,
+      "selected_wrong_other_right": 34,
+      "exact_mcnemar_p": 5.08833039696395e-07
+    }
+  ],
+  "frozen_files": {
+    "primary (selected)": "ws2_selected_pipeline.joblib",
+    "interpretable runner-up": "ws2_multinomial_logreg_pipeline.joblib",
+    "generative alternative": "ws2_best_lda_pipeline.joblib",
+    "baseline": "ws2_baseline_gaussian_nb_pipeline.joblib"
+  },
+  "lda_scale_invariance_agreement_with_standard": {
+    "none": 1.0,
+    "standard": 1.0,
+    "minmax": 1.0,
+    "robust": 1.0
+  },
+  "collinearity_training": {
+    "condition_number_corr_matrix": 4980997.504707916,
+    "smallest_eigenvalue": 1.7841987157123394e-06,
+    "n_features_VIF_gt_10": 15
+  },
+  "two_d_projection": {
+    "explained_between_class_variance_LD1_LD2": [
+      0.5413344638933252,
+      0.2152985601631374
+    ],
+    "val_accuracy_2d": {
+      "LDA (linear)": 0.7277203348104382,
+      "Multinomial logistic (linear)": 0.7439684884293452,
+      "QDA (quadratic reference)": 0.7774495322501231
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "how_to_use_ws3": "pipe = joblib.load('ws2_selected_pipeline.joblib'); y_hat = pipe.predict(test[FEATURES])  # raw, unscaled Test features"
+}
