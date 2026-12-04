@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiclass Linear Discrimination Tool · Dry Bean</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--m:#8C1D40;--g:#E3A80B;--ink:#1f1f1f;--ink2:#555;--fill:#f4f1ed;--line:#e3ddd6}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
+header{background:var(--m);color:#fff;padding:26px 6vw 22px}header h1{margin:0 0 6px;font-size:28px}header p{margin:0;color:#f6e2a5;max-width:900px}
+nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 6vw;background:var(--fill);border-bottom:1px solid var(--line)}nav a{color:var(--m);text-decoration:none;font-weight:700;font-size:14px;padding:6px 10px;border-radius:6px;background:#fff}
+main{padding:24px 6vw 60px;max-width:1400px}h2{color:var(--m);margin:34px 0 10px;font-size:22px}h3{margin:20px 0 8px;font-size:17px}
+.card{background:var(--fill);border-radius:10px;padding:18px 20px;margin:12px 0}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+button{background:var(--m);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}button.alt{background:#fff;color:var(--m);border:2px solid var(--m)}button:disabled{opacity:.45;cursor:default}
+select,input[type=file]{font-size:14px;padding:6px}label{font-weight:700;font-size:14px}
+#log{font-family:Consolas,monospace;font-size:13px;background:#1f1f22;color:#d6f5d6;border-radius:8px;padding:12px;height:150px;overflow:auto;white-space:pre-wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kpi{background:#fff;border-radius:8px;padding:12px 14px;border:1px solid var(--line)}.kpi b{display:block;font-size:26px;color:var(--m)}.kpi span{font-size:13px;color:var(--ink2)}.kpi.g{background:#FFF3CC;border-color:#efd58a}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th{background:var(--m);color:#fff;text-align:left;padding:7px 9px}td{padding:6px 9px;border-bottom:1px solid var(--line)}tr.hi td{background:#FFF3CC;font-weight:700}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px}.chart{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;height:360px}
+.cap{font-size:13px;color:var(--ink2);margin-top:6px}.cap b{color:var(--m)}.cm td{text-align:center;font-size:13px;border:1px solid #fff}.cm th{text-align:center;font-size:12px}
+.note{font-size:13px;color:var(--ink2)}.warn{background:#fde8ec;border-left:4px solid var(--m);padding:10px 14px;border-radius:6px}
+.links a{display:inline-block;margin:4px 8px 4px 0;color:var(--m);font-weight:700}
+footer{padding:20px 6vw;color:var(--ink2);font-size:13px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Multiclass Linear Discrimination Tool</h1>
+  <p>Upload a bean dataset (or any table of numeric features with one class column) and run the full RAS 585 workflow in your browser: de-duplication, stratified 70/15/15 split, scaling, LDA and logistic formulations, selection on Validation, one evaluation on Test, McNemar tests and class-specific errors. Python runs locally in the page; your data is not uploaded anywhere.</p>
+</header>
+<nav><a href="#run">Run the analysis</a><a href="#results">Results</a><a href="#project">Course project</a><a href="#method">Method</a></nav>
+<main>
+<section id="run">
+  <h2>1. Load data</h2>
+  <div class="card">
+    <div class="row">
+      <button id="demo" disabled>Use the UCI Dry Bean data (13,543 grains)</button>
+      <span class="note">or</span>
+      <input type="file" id="file" accept=".csv,.txt,.arff" disabled>
+    </div>
+    <p class="note">CSV (comma or semicolon) or ARFF. Columns: numeric features plus one class column. For beans, use the 16 shape features of Koklu &amp; Ozkan (2020), measured with the same camera set-up, so results are comparable.</p>
+    <div class="row" id="cols" style="display:none">
+      <label for="target">Class column</label><select id="target"></select>
+      <span class="note" id="shape"></span>
+      <label><input type="checkbox" id="full"> wider C grid (slower)</label>
+      <button id="go">Run analysis</button>
+    </div>
+  </div>
+  <div id="log">Loading Python (Pyodide, NumPy, pandas, scikit-learn)… the first load takes about 20–40 s.</div>
+</section>
+
+<section id="results" style="display:none">
+  <h2>2. Results</h2>
+  <div class="kpis" id="kpis"></div>
+  <h3>Data and split</h3><div id="data"></div>
+  <h3>Feature scaling (Topic 8, Q1)</h3><div id="scaling"></div>
+  <div class="grid2">
+    <div><div class="chart"><canvas id="c_path"></canvas></div><div class="cap"><b>Regularization (Q2).</b> Validation macro-F1 of softmax logistic regression against the inverse penalty C.</div></div>
+    <div><div class="chart"><canvas id="c_form"></canvas></div><div class="cap"><b>Formulations (Q3).</b> Best Validation macro-F1 of each family; QDA is the non-linear reference (Q4).</div></div>
+  </div>
+  <h3>Model selection on Validation</h3><div id="sel"></div>
+  <h3>Final evaluation on Test (read once)</h3><div id="test"></div><div id="mc" style="margin-top:12px"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div><div id="cm"></div><div class="cap"><b>Class errors (Q5).</b> Test confusion matrix of the selected model (rows: true, columns: predicted).</div></div>
+    <div><div class="chart"><canvas id="c_pc"></canvas></div><div class="cap">F1 per class of the selected model, Validation vs Test.</div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div><div class="chart"><canvas id="c_ld"></canvas></div><div class="cap"><b>Boundaries.</b> Validation rows in the plane of the first two Fisher discriminant directions.</div></div>
+    <div><h3 style="margin-top:0">Most-confused pairs on Test</h3><div id="pairs"></div><div class="row" style="margin-top:14px"><button class="alt" id="dl">Download results (JSON)</button></div></div>
+  </div>
+</section>
+
+<section id="project">
+  <h2>Course project</h2>
+  <div class="card links">
+    <b>RAS 585 Machine Learning and Artificial Intelligence · Fall 2026 · Topic 8 · Team 4</b><br>
+    <a href="presentation/Team4_Final_Slides.html">Interactive slides</a>
+    <a href="presentation/Team4_Final_Slides.pdf">Slides (PDF)</a>
+    <a href="report/Team4_Final_Report.pdf">Report (PDF)</a>
+    <a href="presentation/Team4_DryBean_Study_Video.mp4">Study video</a>
+    <a href="presentation/Team4_DryBean_Flashcards.html">Flashcards</a>
+    <a href="https://github.com/diegobethancourth/multiclass_linear_discrimination_tool">Source code</a>
+  </div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <div class="card">
+    <ol>
+      <li><b>Clean:</b> drop rows with missing values, remove exact duplicate rows before splitting.</li>
+      <li><b>Split once:</b> stratified 70 / 15 / 15 (seed 42). Every model is a Pipeline(StandardScaler → classifier) fitted on Training only.</li>
+      <li><b>Compare on Validation:</b> LDA with shrinkage; logistic regression softmax, one-vs-rest and one-vs-one over C; linear SVM; Gaussian NB and majority-class baselines; QDA as non-linear reference.</li>
+      <li><b>Select:</b> highest Validation macro-F1 among linear models (ties: accuracy).</li>
+      <li><b>Test once:</b> the selected model, the best softmax, the best LDA and the NB baseline; exact McNemar tests on the disagreements.</li>
+    </ol>
+    <p class="note">The same file can be run from the command line: <code>python app/analysis.py data/DryBean_13543.csv</code>. On the Dry Bean data it reproduces the course project: one-vs-one logistic (C = 100), Test macro-F1 0.936, accuracy 92.2%.</p>
+  </div>
+</section>
+</main>
+<footer>Data: Koklu, M., &amp; Ozkan, I. A. (2020). Dry Bean Dataset. UCI Machine Learning Repository, doi:10.24432/C50S4B (CC BY 4.0). · Built by Diego Bethancourth for RAS 585, Arizona State University.</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const COL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#7d8792','#c25b7a','#3aa6a6'];
+const $=id=>document.getElementById(id), log=m=>{ $('log').textContent+='\n'+m; $('log').scrollTop=1e9; };
+let py, text=null, last=null, charts=[];
+const f3=v=>Number(v).toFixed(3), pct=v=>(100*v).toFixed(1)+'%', pfmt=p=>p<1e-3?p.toExponential(1):p.toFixed(3);
+
+async function boot(){
+  py=await loadPyodide(); log('Python ready. Loading NumPy, pandas, scikit-learn…');
+  await py.loadPackage(['numpy','pandas','scikit-learn','scipy']);
+  const src=await (await fetch('app/analysis.py')).text(); py.FS.writeFile('analysis.py',src); py.runPython('import sys; sys.path.insert(0,"."); import analysis');
+  log('Ready. Load a dataset.'); $('demo').disabled=false; $('file').disabled=false;
+}
+function columns(t){
+  text=t; py.globals.set('T',t);
+  const info=JSON.parse(py.runPython('import json; d=analysis.read_table(T); json.dumps({"cols":list(map(str,d.columns)),"n":len(d),"guess":str(analysis.guess_target(d))})'));
+  $('target').innerHTML=info.cols.map(c=>`<option ${c===info.guess?'selected':''}>${c}</option>`).join('');
+  $('shape').textContent=`${info.n.toLocaleString()} rows · ${info.cols.length} columns`; $('cols').style.display='flex'; log(`Loaded ${info.n} rows, ${info.cols.length} columns.`);
+}
+$('demo').onclick=async()=>{ log('Fetching data/DryBean_13543.csv…'); columns(await (await fetch('data/DryBean_13543.csv')).text()); };
+$('file').onchange=async e=>{ const f=e.target.files[0]; if(f) columns(await f.text()); };
+$('go').onclick=async()=>{
+  $('go').disabled=true; log('Running… (about 30–90 s in the browser)');
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    py.globals.set('TG',$('target').value); py.globals.set('FULL',$('full').checked); py.globals.set('say',m=>log(m));
+    const js=py.runPython('analysis.to_json(analysis.run(T, TG, 42, not FULL, progress=say))');
+    last=JSON.parse(js); render(last); log(`Done in ${last.seconds.toFixed(1)} s.`);
+  }catch(err){ log('ERROR: '+String(err).split('\n').filter(Boolean).slice(-1)[0]); }
+  $('go').disabled=false;
+};
+$('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'})); a.download='linear_discrimination_results.json'; a.click(); };
+
+function table(head,rows,hi){ return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${hi&&hi(i)?'hi':''}">${r.map((c,j)=>`<td class="${j?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`; }
+function chart(id,cfg){ const c=new Chart($(id),cfg); charts.push(c); }
+function render(r){
+  charts.forEach(c=>c.destroy()); charts=[]; $('results').style.display='block';
+  const sel=r.test[0], cc=k=>COL[r.classes.indexOf(k)%COL.length];
+  $('kpis').innerHTML=`<div class="kpi g"><b>${f3(sel.test_macro_f1)}</b><span>Test macro-F1, selected model</span></div><div class="kpi"><b>${pct(sel.test_accuracy)}</b><span>${sel.correct.toLocaleString()} of ${r.split.test.toLocaleString()} Test rows correct</span></div><div class="kpi"><b>${(sel.test_macro_f1-sel.val_macro_f1>=0?'+':'')+(sel.test_macro_f1-sel.val_macro_f1).toFixed(3)}</b><span>Test − Validation macro-F1</span></div><div class="kpi"><b>${r.selected.family}</b><span>${r.selected.setting} · selected on Validation</span></div>`;
+  $('data').innerHTML=table(['Item','Value'],[['Rows read (complete)',r.n_raw.toLocaleString()],['Exact duplicates removed',r.n_duplicates.toLocaleString()],['Rows used',r.n.toLocaleString()],['Classes / features',`${r.classes.length} / ${r.features.length}`],['Largest : smallest class',r.imbalance.toFixed(1)+' : 1'],['Training / Validation / Test',`${r.split.train} / ${r.split.validation} / ${r.split.test}`],['Spread ratio of raw features (max/min s.d.)',r.std_ratio.toExponential(1)],['Strongest correlation',r.top_correlations.length?`${r.top_correlations[0].a} – ${r.top_correlations[0].b}: r = ${r.top_correlations[0].r.toFixed(4)}`:'—']]);
+  const s=r.scaling; $('scaling').innerHTML=table(['Model','No scaling','Standard scaling','Same predictions?'],Object.entries(s).map(([k,v])=>[k,f3(v.none.macro_f1)+(v.none.converged===false?' (not converged)':''),f3(v.standard.macro_f1),v.identical?'yes':'no']))+'<p class="note">LDA is scale-invariant (a rescaling cancels inside its discriminant); logistic regression needs scaling to converge and to penalize all features fairly.</p>';
+  chart('c_path',{type:'line',data:{labels:r.path.map(d=>'C = '+d.C),datasets:[{label:'Validation macro-F1',data:r.path.map(d=>d.val_macro_f1),borderColor:'#8C1D40',backgroundColor:'#8C1D40',tension:.2}]},options:{maintainAspectRatio:false,scales:{y:{title:{display:true,text:'Validation macro-F1'}},x:{title:{display:true,text:'inverse penalty C (log steps)'}}}}});
+  const fams=[...new Set(r.grid.map(g=>g.family))].filter(f=>f!=='Majority class'), bestF=f=>Math.max(...r.grid.filter(g=>g.family===f).map(g=>g.val_macro_f1));
+  chart('c_form',{type:'bar',data:{labels:fams,datasets:[{label:'best Validation macro-F1',data:fams.map(bestF),backgroundColor:fams.map(f=>f===r.selected.family?'#8C1D40':(f==='QDA'?'#d8d2cc':(f==='Gaussian NB'?'#E3A80B':'#b9b2ab')))}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Validation macro-F1'},min:Math.max(0,Math.min(...fams.map(bestF))-.03)},y:{title:{display:true,text:'model family'}}}}});
+  const g=[...r.grid].sort((a,b)=>b.val_macro_f1-a.val_macro_f1).slice(0,10);
+  $('sel').innerHTML=table(['Model','Setting','Linear?','Validation macro-F1','Validation accuracy'],g.map(x=>[x.family,x.setting,x.linear?'yes':'no',f3(x.val_macro_f1),f3(x.val_accuracy)]),i=>g[i].family===r.selected.family&&g[i].setting===r.selected.setting)+'<p class="note">Top 10 of '+r.grid.length+' configurations. Rule: highest Validation macro-F1 among linear models.</p>';
+  $('test').innerHTML=table(['Role','Model','Val. macro-F1','Test macro-F1','Test accuracy','Test balanced acc.'],r.test.map(t=>[t.role,t.model,f3(t.val_macro_f1),f3(t.test_macro_f1),pct(t.test_accuracy),pct(t.test_balanced_accuracy)]),i=>i===0);
+  $('mc').innerHTML=table(['Selected vs.','Partition','n₀₁ (only selected right)','n₁₀ (only other right)','exact p'],r.mcnemar.map(m=>[m.vs,m.partition,m.n01,m.n10,pfmt(m.p)]));
+  const M=r.confusion, mx=Math.max(...M.flat());
+  $('cm').innerHTML='<table class="cm"><tr><th></th>'+r.classes.map(c=>`<th>${c}</th>`).join('')+'</tr>'+M.map((row,i)=>`<tr><th>${r.classes[i]}</th>${row.map((v,j)=>{const a=v/mx; return `<td style="background:${i===j?`rgba(140,29,64,${.12+.85*a})`:(v?`rgba(227,168,11,${.15+.85*Math.min(1,v/(mx*.08))})`:'#faf8f6')};color:${i===j&&a>.45?'#fff':'#222'}">${v}</td>`;}).join('')}</tr>`).join('')+'</table>';
+  chart('c_pc',{type:'bar',data:{labels:r.per_class.map(d=>d.class),datasets:[{label:'Validation',data:r.per_class.map(d=>d.val_f1),backgroundColor:'#cfc8c1'},{label:'Test',data:r.per_class.map(d=>d.test_f1),backgroundColor:'#8C1D40'}]},options:{maintainAspectRatio:false,scales:{y:{title:{display:true,text:'F1 score'},min:Math.max(0,Math.min(...r.per_class.map(d=>Math.min(d.val_f1,d.test_f1)))-.05),max:1},x:{title:{display:true,text:'class'}}}}});
+  chart('c_ld',{type:'scatter',data:{datasets:r.classes.map(c=>({label:c,data:r.ld.filter(d=>d[2]===c).map(d=>({x:d[0],y:d[1]})),backgroundColor:cc(c),pointRadius:2.5}))},options:{maintainAspectRatio:false,scales:{x:{title:{display:true,text:`LD1 (${pct(r.ld_ratio[0]||0)} of between-class variance)`}},y:{title:{display:true,text:`LD2 (${pct(r.ld_ratio[1]||0)})`}}}}});
+  $('pairs').innerHTML=r.pairs.length?table(['Pair','Errors','Share of Test errors'],r.pairs.map(p=>[`${p.a} ↔ ${p.b}`,p.errors,pct(p.share)])):'<p>No errors on Test.</p>';
+  location.hash='results';
+}
+boot().catch(e=>log('Could not load Python: '+e));
+</script>
+</body>
+</html>
