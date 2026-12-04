@@ -1,45 +1,66 @@
-# Multiclass Linear Discrimination Tool
+# Bean Classification Lab · Multiclass Linear Discrimination
 
-**Live app:** https://diegobethancourth.github.io/multiclass_linear_discrimination_tool/
+A virtual laboratory for the RAS 585 final project (Topic 8, Team 4, Arizona State University). It reproduces the project's experiment on the UCI Dry Bean data and lets anyone change it: the formulation, the penalty, the scaling, the features, the camera and the data itself.
 
-A browser app that runs the full multiclass linear discrimination workflow of the RAS 585 final project (Topic 8, UCI Dry Bean dataset) on **any bean dataset**, or any table of numeric features with one class column. Python (NumPy, pandas, scikit-learn) runs inside the page through Pyodide, so nothing is installed and the data never leaves your computer.
+**Live tool:** https://diegobethancourth.github.io/multiclass_linear_discrimination_tool/
 
-## What the app does
+Everything runs in the browser. Uploaded files never leave your computer.
 
-1. **Clean:** drops incomplete rows and removes exact duplicates **before** splitting.
-2. **Split once:** stratified 70 / 15 / 15, seed 42. Every model is a `Pipeline(StandardScaler → classifier)` fitted on Training only.
-3. **Compare on Validation:** LDA with covariance shrinkage; logistic regression (softmax, one-vs-rest, one-vs-one) over the inverse penalty C; a linear SVM; Gaussian Naive Bayes and majority-class baselines; QDA as the non-linear reference.
-4. **Select:** highest Validation macro-F1 among the linear models (ties broken by accuracy).
-5. **Test once:** the selected model, the best softmax, the best LDA and the baseline, with exact McNemar tests, a confusion matrix, per-class F1 and the most-confused pairs.
+## What it does
 
-It answers the five Topic 8 questions for the uploaded data: feature scaling, regularization, multiclass formulations, linearity of the boundaries and class-specific errors.
+| Topic 8 question | In the lab |
+|---|---|
+| Q1 · Feature scaling | Standardised vs raw pixels: LDA is unchanged (every prediction identical), logistic regression does not converge on raw pixels. |
+| Q2 · Regularization | The inverse penalty C (logistic) and the covariance shrinkage s (LDA), with the Validation and Training path of each. |
+| Q3 · Formulations | LDA (Eq. 6), softmax (Eq. 7), one-vs-rest and one-vs-one (Eq. 8), against Naive Bayes, QDA and majority baselines. |
+| Q4 · Linear boundaries | The decision map on the two Fisher axes, and the gap between the best linear model and QDA. |
+| Q5 · Class errors | Confusion matrix, F1 per variety and the most-confused pairs (SIRA ↔ DERMASON). |
 
-On the Dry Bean data (`data/DryBean_13543.csv`) it reproduces the course result: one-vs-one logistic regression (C = 100), Test macro-F1 0.936, accuracy 92.2%, with SIRA ↔ DERMASON as 52.5% of the Test errors.
+Three views:
 
-**Same analysis, different beans.** The workflow is identical for any bean dataset. The numbers are comparable to ours only if the 16 features were measured the same way (one top-down camera image per grain, pixels at the same distance); a new camera set-up gives new feature scales and needs its own run.
+- **Control board** (one model at a time): six gauges (macro-F1, grains correct, worst variety, top confused pair, linear vs curved, overfitting gap), the decision map with every Validation grain (click one to see its seven scores), a briefing with the best single move, drifts (a new camera, measurement noise, fewer Training grains, raw pixels, shape-only or size-only features) and a scenario explorer that fits 27 configurations on the same data. The Test set stays locked until you open it once, as in the project, with exact McNemar tests.
+- **Compare all models**: the project step by step, Q1 to Q5, then the selection on Validation and the Test set.
+- **Virtual camera**: one simulated grain on the dark tray, from the colour image to grayscale, the Otsu threshold, the mask and the 16 features, then classified by the model on the board. Move the camera from 15 cm and watch the same grain change variety.
 
-## Run it from the command line
+Every gauge has a **?** with what it measures, how it is calculated and its target. The targets are ours, not the course's.
 
-```bash
+## Your data
+
+Click **Load data** and choose a CSV (comma or semicolon) or ARFF file with one row per grain, numeric feature columns and one class column. Rows with missing values and exact duplicates are removed, then the data are split 70 / 15 / 15, stratified, with the seed you choose. Any table of numeric features with 2 to 12 classes works; the camera drift and the virtual camera need the 16 Dry Bean features (Koklu & Ozkan, 2020). Results are only comparable to ours if the grains were photographed and measured with the same set-up.
+
+The tool opens with the project's frozen split (`project/data/`). `data/DryBean_13543.csv` is the full de-duplicated file, ready to upload.
+
+## Models
+
+`ml.js` holds plain JavaScript versions of the scikit-learn estimators used in the project: StandardScaler, LDA (lsqr with shrinkage), logistic regression (L-BFGS, L2 penalty, the scikit-learn objective), one-vs-rest and one-vs-one, Gaussian Naive Bayes, QDA (reg 0.1) and a majority baseline. They run in a Web Worker (`worker.js`). On the frozen split they reproduce the project: LDA and Naive Bayes exactly; the selected one-vs-one model reaches Test macro-F1 0.936, as in scikit-learn. At weak penalties (C ≥ 100) the optimiser's stopping point can move a few grains.
+
+## Python
+
+The project's own scripts are in `project/code/` (scikit-learn 1.9). `app/analysis.py` runs the same workflow on any CSV from the command line:
+
+```
 pip install -r requirements.txt
-python app/analysis.py data/DryBean_13543.csv            # writes results.json
-python app/analysis.py my_beans.csv --target Class --full
+python app/analysis.py data/DryBean_13543.csv
 ```
 
-## Repository contents
+## Files
 
-| Folder | Contents |
-|---|---|
-| `index.html`, `app/analysis.py` | The web app and the analysis module it runs (same file for the command line) |
-| `data/` | The UCI Dry Bean data after removing 68 exact duplicates (13,543 grains) |
-| `presentation/` | Interactive slides (HTML), slides (PDF), presenter script, study video, flashcards |
-| `report/` | Final report (PDF and Word) |
-| `project/` | The full course package: team code (WS1–WS4), frozen partitions, outputs and its own README with the contribution statement |
+```
+index.html, app.js      the page
+ml.js, worker.js        the models
+cvs.js                  the virtual camera (grain image → Otsu → 16 features)
+project/                the course package: code, frozen data split, outputs of WS1–WS4
+presentation/           slides (HTML and PDF), speaker script, flashcards, study video
+report/                 final report (PDF and Word)
+data/                   the de-duplicated UCI Dry Bean file
+app/analysis.py         the workflow in Python
+```
 
-## Course
+## Team
 
-RAS 585 Machine Learning and Artificial Intelligence, Arizona State University, Fall 2026. Instructor: Shenghan Guo, Ph.D. Team 4: Abraham Santamaria, Antonio Vallarino, Dang Minh Huynh, Diego Bethancourth.
+Team 4 · Abraham Santamaria · Antonio Vallarino · Dang Minh Huynh · Diego Bethancourth
+RAS 585 Machine Learning and Artificial Intelligence · Fall 2026 · Instructor: Shenghan Guo, Ph.D. · Arizona State University
 
-## Data and references
+## Data
 
-Koklu, M., & Ozkan, I. A. (2020). Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture, 174*, 105507. Dataset: UCI Machine Learning Repository, doi:10.24432/C50S4B (CC BY 4.0).
+Koklu, M., & Ozkan, I. A. (2020). Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture, 174*, 105507. Dataset: UCI Machine Learning Repository, doi:10.24432/C50S4B.

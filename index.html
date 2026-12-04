@@ -2,160 +2,431 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Multiclass Linear Discrimination Tool · Dry Bean</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean Classification Lab · Multiclass Linear Discrimination</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--m:#8C1D40;--g:#E3A80B;--ink:#1f1f1f;--ink2:#555;--fill:#f4f1ed;--line:#e3ddd6}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
-header{background:var(--m);color:#fff;padding:26px 6vw 22px}header h1{margin:0 0 6px;font-size:28px}header p{margin:0;color:#f6e2a5;max-width:900px}
-nav{display:flex;gap:10px;flex-wrap:wrap;padding:12px 6vw;background:var(--fill);border-bottom:1px solid var(--line)}nav a{color:var(--m);text-decoration:none;font-weight:700;font-size:14px;padding:6px 10px;border-radius:6px;background:#fff}
-main{padding:24px 6vw 60px;max-width:1400px}h2{color:var(--m);margin:34px 0 10px;font-size:22px}h3{margin:20px 0 8px;font-size:17px}
-.card{background:var(--fill);border-radius:10px;padding:18px 20px;margin:12px 0}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-button{background:var(--m);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}button.alt{background:#fff;color:var(--m);border:2px solid var(--m)}button:disabled{opacity:.45;cursor:default}
-select,input[type=file]{font-size:14px;padding:6px}label{font-weight:700;font-size:14px}
-#log{font-family:Consolas,monospace;font-size:13px;background:#1f1f22;color:#d6f5d6;border-radius:8px;padding:12px;height:150px;overflow:auto;white-space:pre-wrap}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kpi{background:#fff;border-radius:8px;padding:12px 14px;border:1px solid var(--line)}.kpi b{display:block;font-size:26px;color:var(--m)}.kpi span{font-size:13px;color:var(--ink2)}.kpi.g{background:#FFF3CC;border-color:#efd58a}
-table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th{background:var(--m);color:#fff;text-align:left;padding:7px 9px}td{padding:6px 9px;border-bottom:1px solid var(--line)}tr.hi td{background:#FFF3CC;font-weight:700}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px}.chart{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;height:360px}
-.cap{font-size:13px;color:var(--ink2);margin-top:6px}.cap b{color:var(--m)}.cm td{text-align:center;font-size:13px;border:1px solid #fff}.cm th{text-align:center;font-size:12px}
-.note{font-size:13px;color:var(--ink2)}.warn{background:#fde8ec;border-left:4px solid var(--m);padding:10px 14px;border-radius:6px}
-.links a{display:inline-block;margin:4px 8px 4px 0;color:var(--m);font-weight:700}
-footer{padding:20px 6vw;color:var(--ink2);font-size:13px;border-top:1px solid var(--line)}
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#18151a;--mut:#5c5660;--line:#e3dfe2;--mar:#8C1D40;--mar2:#8C1D40;--gold:#FFC627;--grey:#cfcacd;--good:#1f5fbf;--bad:#c25400;--lost:#c0392b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fig-n{font-family:"Space Grotesk",Inter,sans-serif}
+.brandbar{background:#fff;display:flex;align-items:center;padding:7px max(2.5vw,16px)}.logo-asu{height:30px;width:auto;display:block}@media(max-width:760px){.logo-asu{height:22px}}
+.top{background:var(--mar);color:#fff;padding:10px max(2.5vw,16px);display:flex;flex-wrap:nowrap;gap:10px 20px;align-items:center;border-bottom:4px solid var(--gold)}
+.top .t2{font-size:12px;color:rgba(255,255,255,.8);line-height:1.4;margin:3px 0 2px}.top .t2 strong{color:var(--gold);font-weight:700}
+.ttl{flex:1 1 auto;min-width:0}
+.ttl p{white-space:normal}
+@media(max-width:1100px){.top{flex-wrap:wrap}.acts{margin-left:0}}
+.top h1{margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.05;letter-spacing:-.02em}
+.top p{margin:0;opacity:.75;font-size:12px}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;margin-left:auto}
+.seg button{border:0;background:none;color:#fff;font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+.seg button.on{background:#fff;color:var(--mar)}
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:16px max(1.5vw,16px) 28px;max-width:none;margin:0}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.console{order:2}}
+.card{background:var(--card);border:0;border-radius:14px;padding:14px 16px}
+.console{display:flex;flex-direction:column;gap:12px}
+.console h2,.card h2{font-size:16px;margin:0 0 8px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #d6d9e2;background:#fff;color:var(--ink);border-radius:18px;padding:7px 12px;font:500 13px Inter,sans-serif;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--mar2)}
+.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.lev{margin:10px 0 2px}
+.lev label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+.lev output{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--mar2)}
+.lev small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--mar);height:28px;margin:2px 0}
+select{font:15px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.pol{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pol button{border:1px solid #e6d9b8;background:#fff;color:var(--ink);border-radius:8px;padding:9px 4px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:42px}
+.pol button.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.pol button:disabled{opacity:.4;cursor:not-allowed}
+.reset{border:1px solid var(--mar2);color:var(--mar2);background:none;border-radius:8px;padding:9px;font:600 14px Inter,sans-serif;cursor:pointer;width:100%}
+.main{display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:0;border-radius:14px;padding:9px 12px;position:relative}
+.kpi .l{font-size:13px;color:var(--mut);font-weight:600}
+.kpi .fig-n{font-size:clamp(22px,2.2vw,30px);font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi .d{font-size:12.5px;font-weight:600;white-space:nowrap}
+.up{color:var(--good)}.dn{color:var(--bad)}.eq{color:var(--mut)}
+.board{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px}
+@media(max-width:1200px){.board{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px;font-family:Inter,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.brief ul{margin:0 0 6px;padding-left:20px}
+.brief li{margin:0 0 9px;font-size:14.5px;line-height:1.45}
+.brief li::marker{color:var(--mar)}
+.brief mark{background:#ffe08a;color:inherit;padding:0 3px;border-radius:3px;font-weight:700}
+.brief mark.bad{background:#ffd2bf}
+.brief mark.good{background:#cfe3ff}
+.brief p{margin:0 0 9px;font-size:14.5px}
+.brief b{font-family:"Space Grotesk",sans-serif}
+.move{background:color-mix(in srgb,var(--gold) 22%,var(--card));border-radius:10px;padding:10px 12px;font-size:14px;margin-top:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1200px){.three{grid-template-columns:minmax(0,1fr)}}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.br .t{position:relative;height:20px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
+.br .t i{position:absolute;top:0;bottom:0;border-radius:3px}
+.br .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:600;color:var(--mut);border-bottom:2px solid rgba(255,255,255,.9);padding:5px 6px}
+td{text-align:right;padding:6px;border-bottom:2px solid rgba(255,255,255,.75)}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:color-mix(in srgb,var(--gold) 24%,transparent);font-weight:700}
+tbody tr.click{cursor:pointer}
+.scroll{overflow-x:auto}
+.tor{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) minmax(0,1fr);gap:0 6px;align-items:center;font-size:13px;margin:5px 0}
+.tor .h{height:18px;position:relative}
+.tor .h i{position:absolute;top:0;bottom:0}
+.tor .lft i{right:0;background:var(--bad);border-radius:3px 0 0 3px}
+.tor .rgt i{left:0;background:var(--good);border-radius:0 3px 3px 0}
+.tor .lft{box-shadow:inset -2px 0 0 var(--ink)}
+.tor span.n{font-size:12px;color:var(--mut);white-space:nowrap}
+.math{display:none;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:13.5px;background:color-mix(in srgb,var(--gold) 12%,var(--card));border-left:3px solid var(--gold);padding:6px 10px;margin-top:8px;border-radius:0 6px 6px 0}
+body.showmath .math{display:block}
+.assum li{font-size:13.5px;margin:3px 0}
+.assum li.ch{font-weight:700;color:var(--mar2)}
+.note{font-size:12.5px;color:var(--mut)}
+.tog{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--mar)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.logo{background:#fff;border-radius:10px;padding:6px 10px;display:flex;align-items:center;height:58px}
+.logo img{height:46px;width:auto;display:block}
+.tbtn{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:9px;padding:9px 14px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.tbtn.gold{background:var(--gold);color:#18151a;border-color:var(--gold)}
+.acts{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin-left:auto;flex:0 0 auto}
+.acts .seg{margin-left:0}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px max(1.5vw,16px) 0;max-width:none;margin:0}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps button{text-align:left;border:1px solid transparent;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;font:13px/1.35 Inter,sans-serif}
+.steps button b{display:block;font:700 14px "Space Grotesk",sans-serif}
+.steps button:hover{background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.stp{display:inline-block;font:700 11.5px Inter,sans-serif;color:#fff;background:var(--c);border-radius:5px;padding:2px 7px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.pa1{--card:#e7efff}.pa2{--card:#fff3d4}.pa3{--card:#fbe5ec}.pa4{--card:#e2f3e8}.pa5{--card:#eee7fb}.pa6{--card:#eceff5}.pa7{--card:#f7f1e6}
+.card,.kpi{border-color:transparent}
+.c1{--c:#1f5fbf}.c2{--c:#b88600}.c3{--c:#8C1D40}.c4{--c:#2f7d4f}.c5{--c:#6b4fa0}.c6{--c:#5c5660}
+.ok{--card:#e2f3e8}.warn{--card:#fff3d4}.alert{--card:#fbe5ec}.neu{--card:#eceff5}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi .hd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);padding-right:26px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.ok .dot{background:#2f8f4e}.warn .dot{background:#d4a017}.alert .dot{background:#c0392b}.neu .dot{background:#7a8396}
+.qbtn{position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:50%;border:2px solid #1f4e8c;background:#fff;color:#1f4e8c;font:700 13px Inter,sans-serif;cursor:pointer;padding:0;min-height:0}
+.wid{display:block;margin:2px auto 0;width:100%;max-width:150px;height:80px}
+.kpi .fig-n{font-size:clamp(22px,2vw,28px)}
+.ok .fig-n{color:#1d6b38}.warn .fig-n{color:#8a6100}.alert .fig-n{color:#a3271b}
+.kpi .tg{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .need{font-size:12.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip .arr{font-weight:800}
+.chip .arr.u{color:#1f5fbf}.chip .arr.d{color:#c25400}
+.xp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+@media(max-width:900px){.xp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xp-grid div{background:#fff;border-radius:12px;padding:10px 12px}
+.xp-grid b{display:block;font:700 22px "Space Grotesk",Inter,sans-serif}
+.xp-grid span{font-size:12.5px;color:var(--mut)}
+.hist{display:flex;align-items:flex-end;gap:2px;height:120px;background:#fff;border-radius:12px;padding:10px 10px 0}
+.hist i{flex:1;background:#9db5d9;border-radius:3px 3px 0 0;min-height:2px}
+.hist i.cur{background:var(--mar)}
+.hx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:4px 2px 10px}
+.xp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.xp-two{grid-template-columns:minmax(0,1fr)}}
+.xrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.xrow .tag{display:inline-flex;align-items:center;gap:3px;background:#fff;border-radius:10px;padding:2px 7px;font-size:12px}
+table.xt td{vertical-align:middle}
+table.xt tr{cursor:pointer}
+table.xt tr:hover td{background:rgba(255,255,255,.6)}
+.vtabs{display:flex;gap:8px;padding:12px max(1.5vw,16px) 0;flex-wrap:wrap;align-items:center}
+.vsub{margin-left:auto;font-size:13px;color:var(--mut);text-align:right;max-width:46ch;line-height:1.35}
+.vtabs button{border:0;border-radius:10px;padding:10px 16px;font:700 14.5px Inter,sans-serif;cursor:pointer;background:#eceff5;color:#18151a;min-height:44px}
+.vtabs button.on{background:#18151a;color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:6px}
+@media(max-width:1100px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pgrid svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
+.take{font-size:16px;font-weight:700;margin:2px 0 10px}
+.ph{font-size:14px;margin:6px 0}
+.pwhy{background:#fff;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+.pwhy p{margin:5px 0}
+#view-proj table td.hi{background:#ffe08a;font-weight:700}
+#view-proj tr.best td{font-weight:700;background:rgba(255,255,255,.6)}
+.xp-lay{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.xp-lay{grid-template-columns:minmax(0,1fr)}}
+.xp-lay .xp-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.xp-f{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13.5px;margin-bottom:8px}
+.xp-f select{width:auto;font-size:14px;padding:4px 6px}
+table.hm{border-collapse:separate;border-spacing:4px;font-size:12.5px}
+table.hm th{color:#18151a;font-weight:700;text-align:center;border:0;padding:4px;font-size:12px}
+table.hm th.rh{text-align:right;white-space:nowrap}
+table.hm td{border:0;text-align:center;border-radius:8px;padding:5px 3px;cursor:pointer;min-width:68px;line-height:1.2;font-size:12px}
+table.hm td b{display:block;font-size:13px}
+table.hm td small{color:#3d3a40}
+table.hm td.base{outline:3px solid #18151a;outline-offset:-3px}
+table.hm td:hover{filter:brightness(.95)}
+.pgrid1 svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,100%{box-shadow:0 0 0 0 transparent}25%,60%{box-shadow:0 0 0 4px var(--gold)}}
+.spot{position:relative;z-index:61;box-shadow:0 0 0 4px var(--gold),0 0 0 9999px rgba(0,0,0,.45)!important;border-radius:12px}
+.tour{position:fixed;z-index:70;right:18px;bottom:18px;width:min(380px,calc(100vw - 36px));background:var(--card);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);border-top:6px solid var(--gold)}
+.tour h3{margin:0 0 6px;font:700 18px "Space Grotesk",sans-serif}
+.tour p{margin:0 0 12px;font-size:14.5px}
+.tour .nav{display:flex;gap:8px;align-items:center}
+.tour .nav span{margin-right:auto;color:var(--mut);font-size:13px}
+.tour button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.tour button.pri{background:var(--mar);color:#fff;border-color:var(--mar)}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;width:min(980px,100%);max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 8px;font:700 20px "Space Grotesk",sans-serif}
+.modal video{width:100%;border-radius:8px;background:#000}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;margin:8px 0;font-size:14px}
+.drop input{font-size:14px;margin-top:6px}
+.wh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.wh div{background:#fff;border-radius:10px;padding:8px 12px}
+.wh .fig-n{font-size:22px;font-weight:700}
+.wh small{display:block;color:var(--mut);font-size:12.5px}
+@media(max-width:600px){table{font-size:12.5px}th,td{padding:5px 3px}.seg{margin-left:0}}
+
+/* ---- Bean Classification Lab additions ---- */
+.cvwrap{position:relative;width:100%}
+.cvwrap canvas{display:block;width:100%;height:100%}
+.map{height:min(62vh,560px);min-height:400px;background:#fff;border-radius:12px}
+.small-cv{height:260px;background:#fff;border-radius:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.cm{border-collapse:separate;border-spacing:2px;font-size:12px}
+.cm th{font-size:11px;padding:2px 3px;border:0;color:var(--mut);text-align:center}
+.cm th.r{text-align:right;white-space:nowrap}
+.cm td{text-align:center;border:0;padding:5px 2px;border-radius:5px;min-width:34px;cursor:pointer;font-weight:600}
+.cm td.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.cm td.z{color:#b5afb3;font-weight:400}
+.cmax{font-size:11.5px;color:var(--mut);text-align:center}
+.fam{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.fam button{border:1px solid #e6d9b8;background:#fff;color:var(--ink);border-radius:8px;padding:8px 6px;font:600 13.5px Inter,sans-serif;cursor:pointer;min-height:40px;line-height:1.15}
+.fam button small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.fam button.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.fam button.on small{color:rgba(255,255,255,.8)}
+.fam.b3{grid-template-columns:repeat(3,1fr)}
+.fam.b3 button{border-color:#d6d9e2;font-size:12.5px}
+.tg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tg2 button{border:1px solid #d6d9e2;background:#fff;border-radius:8px;padding:7px;font:600 13px Inter,sans-serif;cursor:pointer}
+.tg2 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:12.5px;margin-top:6px;max-height:180px;overflow:auto}
+.feats label{display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feats input{accent-color:var(--mar)}
+.busy{position:absolute;right:12px;top:10px;font-size:12px;color:var(--mut);background:#fff;border-radius:8px;padding:3px 8px}
+.lock{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.lock .big{font:700 22px "Space Grotesk",sans-serif}
+.lockbtn{background:var(--mar);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
+.lockbtn:disabled{opacity:.45;cursor:wait}
+.badge{display:inline-block;font:700 11px Inter,sans-serif;border-radius:5px;padding:2px 6px;background:#18151a;color:#fff;vertical-align:1px}
+.badge.g{background:#2f7d4f}.badge.o{background:#c25400}.badge.m{background:var(--mar)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.kv b{font-family:"Space Grotesk",sans-serif}
+.pbar{display:grid;grid-template-columns:7.2em 1fr 3.6em;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}
+.pbar .t{height:14px;background:#f1eef0;border-radius:3px;position:relative}
+.pbar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.pbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.pbar.win{font-weight:700}
+.camgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.camgrid{grid-template-columns:minmax(0,1fr)}}
+.camgrid .cvwrap{height:330px;background:#fff;border-radius:12px}
+.camgrid h3{font:700 14px Inter,sans-serif;margin:0 0 6px}
+.ftab td,.ftab th{font-size:12.5px;padding:4px 6px}
+.ftab td.base{color:var(--mar);font-weight:700}
+.eqn{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:14px;background:#fff;border-radius:8px;padding:6px 10px;margin:6px 0;display:inline-block}
+.prog{height:4px;background:#eee;border-radius:2px;overflow:hidden;margin:4px 0 8px}
+.prog i{display:block;height:100%;background:var(--mar);width:0;transition:width .2s}
+.tip{position:fixed;z-index:90;pointer-events:none;background:#18151a;color:#fff;font-size:12.5px;border-radius:8px;padding:6px 9px;line-height:1.35;max-width:260px;display:none}
+.hm td.rule{box-shadow:inset 0 0 0 2px var(--gold)}
+.qrow{display:flex;gap:10px;align-items:center}
+.view[hidden]{display:none!important}
+.camwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:16px max(1.5vw,16px) 28px}
+@media(max-width:980px){.camwrap{grid-template-columns:minmax(0,1fr)}}
+.pwrap{padding:16px max(1.5vw,16px) 28px;display:flex;flex-direction:column;gap:16px}
+.pgrid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.pgrid2{grid-template-columns:minmax(0,1fr)}}
+.note b{color:var(--ink)}
+
 </style>
 </head>
 <body>
-<header>
-  <h1>Multiclass Linear Discrimination Tool</h1>
-  <p>Upload a bean dataset (or any table of numeric features with one class column) and run the full RAS 585 workflow in your browser: de-duplication, stratified 70/15/15 split, scaling, LDA and logistic formulations, selection on Validation, one evaluation on Test, McNemar tests and class-specific errors. Python runs locally in the page; your data is not uploaded anywhere.</p>
+<div class="brandbar"><img class="logo-asu" src="asu-school-logo.png" alt="Arizona State University, Ira A. Fulton Schools of Engineering"></div>
+<header class="top">
+  <div class="ttl">
+    <h1>Bean Classification Lab</h1>
+    <div class="t2"><strong>Team 4</strong> &nbsp;&middot;&nbsp; Abraham Santamaria · Antonio Vallarino · Dang Minh Huynh · Diego Bethancourth &nbsp;&middot;&nbsp; Instructor: Shenghan Guo, Ph.D. &nbsp;&middot;&nbsp; RAS 585 Machine Learning and AI, Topic 8 &nbsp;&middot;&nbsp; Arizona State University</div>
+  </div>
+  <div class="acts">
+    <div class="seg" role="tablist" aria-label="Partition">
+      <button type="button" id="p-val" class="on">Validation</button>
+      <button type="button" id="p-test">Test 🔒</button>
+    </div>
+    <button type="button" class="tbtn" id="b-data">Load data</button>
+    <button type="button" class="tbtn gold" id="b-guide">Guide</button>
+  </div>
 </header>
-<nav><a href="#run">Run the analysis</a><a href="#results">Results</a><a href="#project">Course project</a><a href="#method">Method</a></nav>
-<main>
-<section id="run">
-  <h2>1. Load data</h2>
-  <div class="card">
-    <div class="row">
-      <button id="demo" disabled>Use the UCI Dry Bean data (13,543 grains)</button>
-      <span class="note">or</span>
-      <input type="file" id="file" accept=".csv,.txt,.arff" disabled>
-    </div>
-    <p class="note">CSV (comma or semicolon) or ARFF. Columns: numeric features plus one class column. For beans, use the 16 shape features of Koklu &amp; Ozkan (2020), measured with the same camera set-up, so results are comparable.</p>
-    <div class="row" id="cols" style="display:none">
-      <label for="target">Class column</label><select id="target"></select>
-      <span class="note" id="shape"></span>
-      <label><input type="checkbox" id="full"> wider C grid (slower)</label>
-      <button id="go">Run analysis</button>
-    </div>
-  </div>
-  <div id="log">Loading Python (Pyodide, NumPy, pandas, scikit-learn)… the first load takes about 20–40 s.</div>
-</section>
 
-<section id="results" style="display:none">
-  <h2>2. Results</h2>
-  <div class="kpis" id="kpis"></div>
-  <h3>Data and split</h3><div id="data"></div>
-  <h3>Feature scaling (Topic 8, Q1)</h3><div id="scaling"></div>
-  <div class="grid2">
-    <div><div class="chart"><canvas id="c_path"></canvas></div><div class="cap"><b>Regularization (Q2).</b> Validation macro-F1 of softmax logistic regression against the inverse penalty C.</div></div>
-    <div><div class="chart"><canvas id="c_form"></canvas></div><div class="cap"><b>Formulations (Q3).</b> Best Validation macro-F1 of each family; QDA is the non-linear reference (Q4).</div></div>
-  </div>
-  <h3>Model selection on Validation</h3><div id="sel"></div>
-  <h3>Final evaluation on Test (read once)</h3><div id="test"></div><div id="mc" style="margin-top:12px"></div>
-  <div class="grid2" style="margin-top:16px">
-    <div><div id="cm"></div><div class="cap"><b>Class errors (Q5).</b> Test confusion matrix of the selected model (rows: true, columns: predicted).</div></div>
-    <div><div class="chart"><canvas id="c_pc"></canvas></div><div class="cap">F1 per class of the selected model, Validation vs Test.</div></div>
-  </div>
-  <div class="grid2" style="margin-top:16px">
-    <div><div class="chart"><canvas id="c_ld"></canvas></div><div class="cap"><b>Boundaries.</b> Validation rows in the plane of the first two Fisher discriminant directions.</div></div>
-    <div><h3 style="margin-top:0">Most-confused pairs on Test</h3><div id="pairs"></div><div class="row" style="margin-top:14px"><button class="alt" id="dl">Download results (JSON)</button></div></div>
-  </div>
-</section>
+<div class="vtabs">
+  <button type="button" class="on" data-view="board">Control board · one model at a time</button>
+  <button type="button" data-view="proj">Compare all models · the project step by step</button>
+  <button type="button" data-view="cam" id="tab-cam">Virtual camera · from pixels to a variety</button>
+  <div class="vsub" id="vsub">Loading the UCI Dry Bean data…</div>
+</div>
+<div class="steps">
+  <button type="button" class="c1" data-q="1"><b>Q1 · Feature scaling</b>Does standardising change the model?</button>
+  <button type="button" class="c2" data-q="2"><b>Q2 · Regularization</b>How strong should the penalty be?</button>
+  <button type="button" class="c3" data-q="3"><b>Q3 · Formulations</b>LDA, softmax, one-vs-rest, one-vs-one</button>
+  <button type="button" class="c4" data-q="4"><b>Q4 · Linear boundaries</b>Is a straight boundary enough?</button>
+  <button type="button" class="c5" data-q="5"><b>Q5 · Class errors</b>Which varieties are confused, and why?</button>
+</div>
 
-<section id="project">
-  <h2>Course project</h2>
-  <div class="card links">
-    <b>RAS 585 Machine Learning and Artificial Intelligence · Fall 2026 · Topic 8 · Team 4</b><br>
-    <a href="presentation/Team4_Final_Slides.html">Interactive slides</a>
-    <a href="presentation/Team4_Final_Slides.pdf">Slides (PDF)</a>
-    <a href="report/Team4_Final_Report.pdf">Report (PDF)</a>
-    <a href="presentation/Team4_DryBean_Study_Video.mp4">Study video</a>
-    <a href="presentation/Team4_DryBean_Flashcards.html">Flashcards</a>
-    <a href="https://github.com/diegobethancourth/multiclass_linear_discrimination_tool">Source code</a>
+<!-- ================= CONTROL BOARD ================= -->
+<div class="view" id="view-board">
+<div class="wrap">
+  <aside class="console">
+    <section class="card pa6" id="card-drift">
+      <h2><span class="stp c6">What if</span>Drifts</h2>
+      <div class="chips" id="drifts"></div>
+      <p class="note" style="margin:8px 0 0">One change at a time, from the project's model. Camera and noise drifts change only the Validation and Test grains: the model was trained on the original camera.</p>
+    </section>
+    <section class="card pa7">
+      <h2>Our decisions</h2>
+      <div style="margin:2px 0 6px"><span class="stp c3">Q3</span><b style="font-size:13.5px">Formulation</b></div>
+      <div class="fam" id="fam"></div>
+      <div class="fam b3" id="fam2" style="margin-top:6px"></div>
+      <div class="lev" id="lev-c"><label for="r-c"><span><span class="stp c2">Q2</span>Inverse penalty C</span><output id="o-c"></output></label>
+        <input type="range" id="r-c" min="-3" max="3" step="0.5" value="2"><small>Small C = strong L2 penalty, weights pulled to 0. Large C = weak penalty.</small></div>
+      <div class="lev" id="lev-s" hidden><label for="r-s"><span><span class="stp c2">Q2</span>Covariance shrinkage</span><output id="o-s"></output></label>
+        <input type="range" id="r-s" min="0" max="1" step="0.1" value="0.6"><small>0 = the sample covariance; 1 = only its diagonal average (Σ̂ = (1−s)Σ + s·μI).</small></div>
+      <div style="margin:10px 0 4px"><span class="stp c1">Q1</span><b style="font-size:13.5px">Feature scaling</b></div>
+      <div class="tg2" id="scal"><button type="button" data-v="standard" class="on">Standardised</button><button type="button" data-v="none">Raw pixels</button></div>
+      <div style="margin:10px 0 2px"><b style="font-size:13.5px">Features used</b> <span class="note" id="o-nf"></span></div>
+      <select id="fpre"><option value="all">All features</option><option value="direct">The 6 direct measurements</option><option value="shape">Shape only (no size)</option><option value="size">Size only</option><option value="custom">Custom</option></select>
+      <div class="feats" id="feats"></div>
+    </section>
+    <section class="card pa1">
+      <h2>The data</h2>
+      <div class="kv" id="dinfo"></div>
+      <div class="lev"><label for="r-tf">Training grains used <output id="o-tf">100%</output></label><input type="range" id="r-tf" min="0.05" max="1" step="0.05" value="1"><small>A stratified share of the Training set (learning curve).</small></div>
+      <div class="lev" id="lev-z"><label for="r-z">New camera: zoom <output id="o-z">0%</output></label><input type="range" id="r-z" min="-0.2" max="0.2" step="0.02" value="0"><small>Validation grains photographed closer (+) or farther (−). Lengths × k, areas × k², L/A and A/L³ ÷ k.</small></div>
+      <div class="lev"><label for="r-n">Measurement noise <output id="o-n">0%</output></label><input type="range" id="r-n" min="0" max="0.05" step="0.005" value="0"><small>Each Validation feature × (1 + ε), ε ~ N(0, σ).</small></div>
+    </section>
+    <button type="button" class="reset" id="b-base">Back to the project's model</button>
+    <label class="tog"><input type="checkbox" id="t-math"> Show the math behind each number</label>
+  </aside>
+
+  <main class="main">
+    <section class="kpis" id="kpis"></section>
+    <section class="board">
+      <div class="card pa2" style="position:relative">
+        <h2><span class="stp c4">Q4</span><span id="map-t">Decision map</span></h2>
+        <div class="busy" id="busy" hidden>fitting…</div>
+        <div class="cvwrap map" id="w-map"><canvas id="cv-map"></canvas></div>
+        <div class="legend" id="leg-map"></div>
+        <p class="note" id="map-note"></p>
+        <div class="math">Each point is a Validation grain at its first two Fisher discriminant coordinates (the directions w that maximise between-class over within-class variance, eigenvectors of S<sub>w</sub><sup>−1</sup>S<sub>b</sub>). Colour = true variety; ✕ = misclassified by the 16-feature model. Regions: the same formulation and setting fitted on these two coordinates, so the picture shows the shape of its boundaries: g<sub>k</sub>(x) = w<sub>k</sub><sup>T</sup>x + w<sub>k0</sub>, the largest score wins (Eq. 4).</div>
+      </div>
+      <div class="card ok brief" id="brief"></div>
+    </section>
+    <section class="three">
+      <div class="card pa3" id="card-cm"><h2><span class="stp c5">Q5</span>Confusion matrix</h2><div class="scroll" id="cm"></div>
+        <p class="note">Rows: true variety; columns: predicted. Click a cell to light up those grains on the map.</p>
+        <div class="math">Precision<sub>k</sub> = n<sub>kk</sub>/Σ<sub>i</sub>n<sub>ik</sub>, recall<sub>k</sub> = n<sub>kk</sub>/Σ<sub>j</sub>n<sub>kj</sub>, F1<sub>k</sub> = 2PR/(P+R), macro-F1 = mean of the seven F1.</div></div>
+      <div class="card pa4"><h2><span class="stp c5">Q5</span>F1 per variety</h2><div id="f1bars"></div><p class="note">Bars: Validation. Tick: Training. A tick far right of its bar means the variety is learned but does not generalise.</p></div>
+      <div class="card pa1"><h2><span class="stp c2">Q2</span>Regularization path</h2><div class="cvwrap small-cv"><canvas id="cv-path"></canvas></div><p class="note" id="path-note"></p></div>
+    </section>
+    <section class="card pa6" id="card-explore">
+      <h2><span class="stp c6">What if</span>Scenario explorer: every formulation and setting on this data</h2>
+      <div class="prog"><i id="g-prog"></i></div>
+      <div class="xp-lay">
+        <div class="scroll"><table class="hm" id="hm"></table>
+          <p class="note">Each cell: Validation macro-F1. Click a cell to load it. <span class="badge">▢</span> the model on the board · gold edge: the project's rule (highest Validation macro-F1 among linear models).</p></div>
+        <div id="xp-side"></div>
+      </div>
+    </section>
+    <section class="three">
+      <div class="card pa5" id="card-grain"><h2>Selected grain</h2><div id="grain"><p class="note">Click a grain on the map (or anywhere on it for a probe) to see the seven scores.</p></div></div>
+      <div class="card pa3"><h2><span class="stp c5">Q5</span>Most-confused pairs</h2><div id="pairs"></div><p class="note">Errors in both directions, share of all Validation errors.</p></div>
+      <div class="card neu" id="card-test"><h2>The Test set</h2><div id="test"></div></div>
+    </section>
+    <section class="card pa7 assum" id="card-assum"><h2>Assumptions in force</h2><ul id="assum"></ul><p class="note" id="src-note"></p></section>
+  </main>
+</div>
+</div>
+
+<!-- ================= PROJECT STEP BY STEP ================= -->
+<div class="view" id="view-proj" hidden>
+<div class="pwrap">
+  <div class="prog"><i id="g-prog2"></i></div>
+  <section class="card pa1" id="p1"><h2><span class="stp c1">Q1</span>Feature scaling</h2><div class="pgrid2"><div id="q1"></div><div class="cvwrap small-cv"><canvas id="cv-q1"></canvas></div></div></section>
+  <section class="card pa2" id="p2"><h2><span class="stp c2">Q2</span>Regularization: Validation macro-F1 against the penalty</h2><div class="pgrid2"><div class="cvwrap" style="height:330px;background:#fff;border-radius:12px"><canvas id="cv-q2"></canvas></div><div id="q2"></div></div></section>
+  <section class="card pa3" id="p3"><h2><span class="stp c3">Q3</span>Formulations: the best setting of each family</h2><div class="pgrid2"><div class="cvwrap small-cv" style="height:300px"><canvas id="cv-q3"></canvas></div><div id="q3"></div></div></section>
+  <section class="card pa4" id="p4"><h2><span class="stp c4">Q4</span>Is a linear boundary enough?</h2><div id="q4"></div></section>
+  <section class="card pa5" id="p5"><h2><span class="stp c5">Q5</span>Class-specific errors of the selected model</h2><div class="pgrid2"><div id="q5a"></div><div id="q5b"></div></div></section>
+  <section class="card neu" id="p6"><h2>Selection on Validation, then the Test set once</h2><div id="q6"></div></section>
+</div>
+</div>
+
+<!-- ================= VIRTUAL CAMERA ================= -->
+<div class="view" id="view-cam" hidden>
+<div class="camwrap">
+  <aside class="console">
+    <section class="card pa7">
+      <h2>The grain on the tray</h2>
+      <div class="chips" id="cam-var"></div>
+      <div class="lev"><label for="c-rot">Rotation on the tray <output id="o-rot"></output></label><input type="range" id="c-rot" min="0" max="3.14" step="0.05" value="0.35"></div>
+      <div class="lev"><label for="c-h">Camera height <output id="o-h"></output></label><input type="range" id="c-h" min="12" max="18" step="0.5" value="15"><small>The data were taken at 15 cm. Closer = bigger in pixels.</small></div>
+      <div class="lev"><label for="c-seed">Sensor noise pattern <output id="o-seed"></output></label><input type="range" id="c-seed" min="1" max="40" step="1" value="7"></div>
+      <button type="button" class="reset" id="c-shoot" style="background:var(--mar);color:#fff;border-color:var(--mar)">Shoot a random grain</button>
+    </section>
+    <section class="card pa1"><h2>Pipeline</h2>
+      <ol class="note" style="padding-left:18px;margin:0;font-size:13.5px;color:var(--ink)">
+        <li>RGB image of the grain on the dark tray (top light).</li>
+        <li>Grayscale: Y = 0.299R + 0.587G + 0.114B.</li>
+        <li>Otsu threshold t* maximises ω₀ω₁(μ₀−μ₁)².</li>
+        <li>Mask above t*, largest object, holes filled.</li>
+        <li>Six measurements: A, P, L, l, C, bounding box.</li>
+        <li>16 formulas → the model on the board.</li></ol></section>
+  </aside>
+  <main class="main">
+    <section class="card pa6"><div class="camgrid">
+      <div><h3>(a) Colour image</h3><div class="cvwrap"><canvas id="cv-a"></canvas></div></div>
+      <div><h3>(b) Grayscale</h3><div class="cvwrap"><canvas id="cv-b"></canvas></div></div>
+      <div><h3>(c) Histogram and Otsu threshold</h3><div class="cvwrap"><canvas id="cv-c"></canvas></div></div>
+      <div><h3>(d) Binary mask and measurements</h3><div class="cvwrap"><canvas id="cv-d"></canvas></div></div>
+    </div></section>
+    <section class="board">
+      <div class="card pa7"><h2>The 16 features of this grain</h2><div class="scroll"><table class="ftab" id="cam-f"></table></div><p class="note"><b style="color:var(--mar)">Maroon</b>: the six direct measurements. Typical: the median of this variety in the Training data.</p></div>
+      <div class="card ok brief"><h2>What the model on the board says</h2><div id="cam-p"></div></div>
+    </section>
+  </main>
+</div>
+</div>
+
+<div class="modal" id="mod-data" role="dialog" aria-modal="true" aria-labelledby="md-t"><div class="box" style="width:min(720px,100%)">
+  <h3 id="md-t">Load data</h3>
+  <p>A CSV (comma or semicolon) or ARFF file: one row per grain, numeric feature columns and one class column. Everything stays in your browser. Rows with missing values and exact duplicates are removed first; then a stratified 70 / 15 / 15 split into Training, Validation and Test.</p>
+  <div class="drop"><label for="f-file"><b>Your file</b></label><br><input type="file" id="f-file" accept=".csv,.txt,.arff"></div>
+  <div id="f-opts" hidden>
+    <div class="lev"><label for="f-target">Class column</label><select id="f-target"></select></div>
+    <div class="lev"><label for="f-seed">Split seed <output id="o-fseed">42</output></label><input type="range" id="f-seed" min="1" max="100" step="1" value="42"></div>
   </div>
-</section>
-
-<section id="method">
-  <h2>Method</h2>
-  <div class="card">
-    <ol>
-      <li><b>Clean:</b> drop rows with missing values, remove exact duplicate rows before splitting.</li>
-      <li><b>Split once:</b> stratified 70 / 15 / 15 (seed 42). Every model is a Pipeline(StandardScaler → classifier) fitted on Training only.</li>
-      <li><b>Compare on Validation:</b> LDA with shrinkage; logistic regression softmax, one-vs-rest and one-vs-one over C; linear SVM; Gaussian NB and majority-class baselines; QDA as non-linear reference.</li>
-      <li><b>Select:</b> highest Validation macro-F1 among linear models (ties: accuracy).</li>
-      <li><b>Test once:</b> the selected model, the best softmax, the best LDA and the NB baseline; exact McNemar tests on the disagreements.</li>
-    </ol>
-    <p class="note">The same file can be run from the command line: <code>python app/analysis.py data/DryBean_13543.csv</code>. On the Dry Bean data it reproduces the course project: one-vs-one logistic (C = 100), Test macro-F1 0.936, accuracy 92.2%.</p>
-  </div>
-</section>
-</main>
-<footer>Data: Koklu, M., &amp; Ozkan, I. A. (2020). Dry Bean Dataset. UCI Machine Learning Repository, doi:10.24432/C50S4B (CC BY 4.0). · Built by Diego Bethancourth for RAS 585, Arizona State University.</footer>
-
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-<script>
-const COL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#7d8792','#c25b7a','#3aa6a6'];
-const $=id=>document.getElementById(id), log=m=>{ $('log').textContent+='\n'+m; $('log').scrollTop=1e9; };
-let py, text=null, last=null, charts=[];
-const f3=v=>Number(v).toFixed(3), pct=v=>(100*v).toFixed(1)+'%', pfmt=p=>p<1e-3?p.toExponential(1):p.toFixed(3);
-
-async function boot(){
-  py=await loadPyodide(); log('Python ready. Loading NumPy, pandas, scikit-learn…');
-  await py.loadPackage(['numpy','pandas','scikit-learn','scipy']);
-  const src=await (await fetch('app/analysis.py')).text(); py.FS.writeFile('analysis.py',src); py.runPython('import sys; sys.path.insert(0,"."); import analysis');
-  log('Ready. Load a dataset.'); $('demo').disabled=false; $('file').disabled=false;
-}
-function columns(t){
-  text=t; py.globals.set('T',t);
-  const info=JSON.parse(py.runPython('import json; d=analysis.read_table(T); json.dumps({"cols":list(map(str,d.columns)),"n":len(d),"guess":str(analysis.guess_target(d))})'));
-  $('target').innerHTML=info.cols.map(c=>`<option ${c===info.guess?'selected':''}>${c}</option>`).join('');
-  $('shape').textContent=`${info.n.toLocaleString()} rows · ${info.cols.length} columns`; $('cols').style.display='flex'; log(`Loaded ${info.n} rows, ${info.cols.length} columns.`);
-}
-$('demo').onclick=async()=>{ log('Fetching data/DryBean_13543.csv…'); columns(await (await fetch('data/DryBean_13543.csv')).text()); };
-$('file').onchange=async e=>{ const f=e.target.files[0]; if(f) columns(await f.text()); };
-$('go').onclick=async()=>{
-  $('go').disabled=true; log('Running… (about 30–90 s in the browser)');
-  await new Promise(r=>setTimeout(r,50));
-  try{
-    py.globals.set('TG',$('target').value); py.globals.set('FULL',$('full').checked); py.globals.set('say',m=>log(m));
-    const js=py.runPython('analysis.to_json(analysis.run(T, TG, 42, not FULL, progress=say))');
-    last=JSON.parse(js); render(last); log(`Done in ${last.seconds.toFixed(1)} s.`);
-  }catch(err){ log('ERROR: '+String(err).split('\n').filter(Boolean).slice(-1)[0]); }
-  $('go').disabled=false;
-};
-$('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'})); a.download='linear_discrimination_results.json'; a.click(); };
-
-function table(head,rows,hi){ return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${hi&&hi(i)?'hi':''}">${r.map((c,j)=>`<td class="${j?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`; }
-function chart(id,cfg){ const c=new Chart($(id),cfg); charts.push(c); }
-function render(r){
-  charts.forEach(c=>c.destroy()); charts=[]; $('results').style.display='block';
-  const sel=r.test[0], cc=k=>COL[r.classes.indexOf(k)%COL.length];
-  $('kpis').innerHTML=`<div class="kpi g"><b>${f3(sel.test_macro_f1)}</b><span>Test macro-F1, selected model</span></div><div class="kpi"><b>${pct(sel.test_accuracy)}</b><span>${sel.correct.toLocaleString()} of ${r.split.test.toLocaleString()} Test rows correct</span></div><div class="kpi"><b>${(sel.test_macro_f1-sel.val_macro_f1>=0?'+':'')+(sel.test_macro_f1-sel.val_macro_f1).toFixed(3)}</b><span>Test − Validation macro-F1</span></div><div class="kpi"><b>${r.selected.family}</b><span>${r.selected.setting} · selected on Validation</span></div>`;
-  $('data').innerHTML=table(['Item','Value'],[['Rows read (complete)',r.n_raw.toLocaleString()],['Exact duplicates removed',r.n_duplicates.toLocaleString()],['Rows used',r.n.toLocaleString()],['Classes / features',`${r.classes.length} / ${r.features.length}`],['Largest : smallest class',r.imbalance.toFixed(1)+' : 1'],['Training / Validation / Test',`${r.split.train} / ${r.split.validation} / ${r.split.test}`],['Spread ratio of raw features (max/min s.d.)',r.std_ratio.toExponential(1)],['Strongest correlation',r.top_correlations.length?`${r.top_correlations[0].a} – ${r.top_correlations[0].b}: r = ${r.top_correlations[0].r.toFixed(4)}`:'—']]);
-  const s=r.scaling; $('scaling').innerHTML=table(['Model','No scaling','Standard scaling','Same predictions?'],Object.entries(s).map(([k,v])=>[k,f3(v.none.macro_f1)+(v.none.converged===false?' (not converged)':''),f3(v.standard.macro_f1),v.identical?'yes':'no']))+'<p class="note">LDA is scale-invariant (a rescaling cancels inside its discriminant); logistic regression needs scaling to converge and to penalize all features fairly.</p>';
-  chart('c_path',{type:'line',data:{labels:r.path.map(d=>'C = '+d.C),datasets:[{label:'Validation macro-F1',data:r.path.map(d=>d.val_macro_f1),borderColor:'#8C1D40',backgroundColor:'#8C1D40',tension:.2}]},options:{maintainAspectRatio:false,scales:{y:{title:{display:true,text:'Validation macro-F1'}},x:{title:{display:true,text:'inverse penalty C (log steps)'}}}}});
-  const fams=[...new Set(r.grid.map(g=>g.family))].filter(f=>f!=='Majority class'), bestF=f=>Math.max(...r.grid.filter(g=>g.family===f).map(g=>g.val_macro_f1));
-  chart('c_form',{type:'bar',data:{labels:fams,datasets:[{label:'best Validation macro-F1',data:fams.map(bestF),backgroundColor:fams.map(f=>f===r.selected.family?'#8C1D40':(f==='QDA'?'#d8d2cc':(f==='Gaussian NB'?'#E3A80B':'#b9b2ab')))}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Validation macro-F1'},min:Math.max(0,Math.min(...fams.map(bestF))-.03)},y:{title:{display:true,text:'model family'}}}}});
-  const g=[...r.grid].sort((a,b)=>b.val_macro_f1-a.val_macro_f1).slice(0,10);
-  $('sel').innerHTML=table(['Model','Setting','Linear?','Validation macro-F1','Validation accuracy'],g.map(x=>[x.family,x.setting,x.linear?'yes':'no',f3(x.val_macro_f1),f3(x.val_accuracy)]),i=>g[i].family===r.selected.family&&g[i].setting===r.selected.setting)+'<p class="note">Top 10 of '+r.grid.length+' configurations. Rule: highest Validation macro-F1 among linear models.</p>';
-  $('test').innerHTML=table(['Role','Model','Val. macro-F1','Test macro-F1','Test accuracy','Test balanced acc.'],r.test.map(t=>[t.role,t.model,f3(t.val_macro_f1),f3(t.test_macro_f1),pct(t.test_accuracy),pct(t.test_balanced_accuracy)]),i=>i===0);
-  $('mc').innerHTML=table(['Selected vs.','Partition','n₀₁ (only selected right)','n₁₀ (only other right)','exact p'],r.mcnemar.map(m=>[m.vs,m.partition,m.n01,m.n10,pfmt(m.p)]));
-  const M=r.confusion, mx=Math.max(...M.flat());
-  $('cm').innerHTML='<table class="cm"><tr><th></th>'+r.classes.map(c=>`<th>${c}</th>`).join('')+'</tr>'+M.map((row,i)=>`<tr><th>${r.classes[i]}</th>${row.map((v,j)=>{const a=v/mx; return `<td style="background:${i===j?`rgba(140,29,64,${.12+.85*a})`:(v?`rgba(227,168,11,${.15+.85*Math.min(1,v/(mx*.08))})`:'#faf8f6')};color:${i===j&&a>.45?'#fff':'#222'}">${v}</td>`;}).join('')}</tr>`).join('')+'</table>';
-  chart('c_pc',{type:'bar',data:{labels:r.per_class.map(d=>d.class),datasets:[{label:'Validation',data:r.per_class.map(d=>d.val_f1),backgroundColor:'#cfc8c1'},{label:'Test',data:r.per_class.map(d=>d.test_f1),backgroundColor:'#8C1D40'}]},options:{maintainAspectRatio:false,scales:{y:{title:{display:true,text:'F1 score'},min:Math.max(0,Math.min(...r.per_class.map(d=>Math.min(d.val_f1,d.test_f1)))-.05),max:1},x:{title:{display:true,text:'class'}}}}});
-  chart('c_ld',{type:'scatter',data:{datasets:r.classes.map(c=>({label:c,data:r.ld.filter(d=>d[2]===c).map(d=>({x:d[0],y:d[1]})),backgroundColor:cc(c),pointRadius:2.5}))},options:{maintainAspectRatio:false,scales:{x:{title:{display:true,text:`LD1 (${pct(r.ld_ratio[0]||0)} of between-class variance)`}},y:{title:{display:true,text:`LD2 (${pct(r.ld_ratio[1]||0)})`}}}}});
-  $('pairs').innerHTML=r.pairs.length?table(['Pair','Errors','Share of Test errors'],r.pairs.map(p=>[`${p.a} ↔ ${p.b}`,p.errors,pct(p.share)])):'<p>No errors on Test.</p>';
-  location.hash='results';
-}
-boot().catch(e=>log('Could not load Python: '+e));
-</script>
+  <p class="note" id="f-msg"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="reset" id="f-go" style="width:auto;background:var(--mar);color:#fff;border-color:var(--mar)" disabled>Use this data</button><button type="button" class="reset" id="f-proj" style="width:auto">Back to the project data</button><a class="reset" style="width:auto;text-decoration:none;text-align:center" href="data/DryBean_13543.csv" download>Download the UCI file as an example</a><button type="button" class="reset" data-close style="width:auto">Close</button></div>
+</div></div>
+<div class="modal" id="mod-info" role="dialog" aria-modal="true" aria-labelledby="mi-t"><div class="box" style="width:min(600px,100%)">
+  <h3 id="mi-t"></h3><div id="mi-b"></div><button type="button" class="reset" data-close style="margin-top:10px">Close</button></div></div>
+<div class="tour" id="tour" hidden><h3 id="t-h"></h3><p id="t-p"></p><div class="nav"><span id="t-n"></span><button type="button" id="t-b">Back</button><button type="button" class="pri" id="t-f">Next</button><button type="button" id="t-x" aria-label="Close guide">✕</button></div></div>
+<div class="tip" id="tip"></div>
+<script src="ml.js"></script>
+<script src="cvs.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
