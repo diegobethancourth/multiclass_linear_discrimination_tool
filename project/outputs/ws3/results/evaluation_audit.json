@@ -1,0 +1,29 @@
+{
+  "python": "3.13.5",
+  "scikit-learn": "1.8.0",
+  "ws2_scikit-learn": "1.9.1",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "joblib": "1.5.3",
+  "validation_verified": true,
+  "partition": "test",
+  "model_refitted": false,
+  "raw_features": true,
+  "version_warnings": [
+    "Trying to unpickle estimator GaussianNB from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator LinearDiscriminantAnalysis from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator LogisticRegression from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator OneVsOneClassifier from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator Pipeline from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations",
+    "Trying to unpickle estimator StandardScaler from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:\nhttps://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations"
+  ],
+  "model_sha256": {
+    "ws2_selected_pipeline.joblib": "081df8d883e75aad5c82761c68b6fa15ceb864b1ef5eb870f153b601b638880f",
+    "ws2_multinomial_logreg_pipeline.joblib": "6ae58bd126e1d9d6261eac3fb635d40bdc4d8700bdd23b50470f6abfb35bdcfd",
+    "ws2_best_lda_pipeline.joblib": "c3988ac00668362f1c57c58d681b88e0a2f0e7a10be339735c1c10d6e96d99d8",
+    "ws2_baseline_gaussian_nb_pipeline.joblib": "3e6cc84c94e4305a3760da9ceed9b0b8383390b8d25057b5b33dabf1f81bc1f6"
+  },
+  "validation_sha256": "7803cd2172a2cef96085ca2e22dcdca21affc7bb7f6817e5a113d0781fab0439",
+  "test_sha256": "bb393bc6d3a554a8c13ee499690e198e9a4318ce9ff05781f43b920b24713b7a"
+}
