@@ -1,0 +1,68 @@
+{
+  "source_sha256": "94b99e4c4aa09a8b50806e4527dc956f1b111ab1c7dace3f160951a4d1ceb2e9",
+  "seed": 42,
+  "split": "70/15/15 stratified two-stage",
+  "counts": {
+    "Train": 9480,
+    "Validation": 2031,
+    "Test": 2032
+  },
+  "class_counts": {
+    "Train": {
+      "BARBUNYA": 925,
+      "BOMBAY": 366,
+      "CALI": 1141,
+      "DERMASON": 2482,
+      "HOROZ": 1302,
+      "SEKER": 1419,
+      "SIRA": 1845
+    },
+    "Validation": {
+      "BARBUNYA": 199,
+      "BOMBAY": 78,
+      "CALI": 244,
+      "DERMASON": 532,
+      "HOROZ": 279,
+      "SEKER": 304,
+      "SIRA": 395
+    },
+    "Test": {
+      "BARBUNYA": 198,
+      "BOMBAY": 78,
+      "CALI": 245,
+      "DERMASON": 532,
+      "HOROZ": 279,
+      "SEKER": 304,
+      "SIRA": 396
+    }
+  },
+  "source_class_counts": {
+    "BARBUNYA": 1322,
+    "BOMBAY": 522,
+    "CALI": 1630,
+    "DERMASON": 3546,
+    "HOROZ": 1860,
+    "SEKER": 2027,
+    "SIRA": 2636
+  },
+  "columns": [
+    "Area",
+    "Perimeter",
+    "MajorAxisLength",
+    "MinorAxisLength",
+    "AspectRation",
+    "Eccentricity",
+    "ConvexArea",
+    "EquivDiameter",
+    "Extent",
+    "Solidity",
+    "roundness",
+    "Compactness",
+    "ShapeFactor1",
+    "ShapeFactor2",
+    "ShapeFactor3",
+    "ShapeFactor4",
+    "Class"
+  ],
+  "note": "Raw, unscaled, 16 predictors + Class. Test must remain held out. CSV row order randomized within partitions."
+}
