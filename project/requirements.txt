@@ -1,0 +1,7 @@
+# Original WS2 estimator version; use Antonio's environment if this pin is unavailable.
+scikit-learn==1.9.1
+numpy
+pandas
+scipy
+matplotlib
+joblib
