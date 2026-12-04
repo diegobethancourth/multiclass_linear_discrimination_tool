@@ -1,0 +1,4 @@
+comparison,selected_right_other_wrong,selected_wrong_other_right,exact_mcnemar_p,significant_at_0.05
+Selected vs Multinomial logistic,5,6,1.0,False
+Selected vs Best LDA,64,28,0.00022250112957580403,True
+Selected vs Gaussian NB baseline,88,30,8.553538707156113e-08,True
