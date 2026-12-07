@@ -634,7 +634,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
     </div>
     <div class="pane">
       <table class="ftab" id="ftab" data-s="3"><thead><tr><th>Feature</th><th>Formula</th><th>Value</th><th>Feature</th><th>Formula</th><th>Value</th></tr></thead><tbody></tbody></table>
-      <div class="cap" data-tab data-s="3">The 16 features of this grain. <b class="mz">Maroon</b>: the six direct measurements; all others are formulas of them. Units: <b>px</b> = pixel, one dot of the camera image (lengths); <b>px²</b> = number of pixels (areas); <b>px⁻¹</b> = per pixel; no unit = a ratio (shape only, not size). ShapeFactor2 as in the released data (A/L³).</div>
+      <div class="cap" data-tab data-s="3">The 16 features of this grain. <b class="mz">Maroon</b>: five of the six direct measurements (the sixth, the bounding-box area A<sub>box</sub>, is used only inside Extent); all others are formulas of them. Units: <b>px</b> = pixel, one dot of the camera image (lengths); <b>px²</b> = number of pixels (areas); <b>px⁻¹</b> = per pixel; no unit = a ratio (shape only, not size). ShapeFactor2 as in the released data (A/L³).</div>
       <figure data-s="4"><div class="plot"><canvas id="cv-score16" data-scene="score16"></canvas></div>
         <figcaption data-fig>The 16 numbers go into our trained softmax logistic regression (slide 6), which gives a probability for each variety. This grain was drawn with <b>typical SIRA dimensions</b>, and the model agrees: <b>SIRA 84%</b>. DERMASON is second (14%) because the two varieties have <b>similar shapes</b>: the main confusion of the whole study (slides 10–12).</figcaption></figure>
     </div>
