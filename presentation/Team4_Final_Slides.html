@@ -3245,10 +3245,14 @@ function handleKey(e){
 addEventListener('keydown', handleKey);
 let idle=null; const hideCur=()=>{ document.documentElement.style.cursor='none'; document.body.style.cursor='none'; };
 function laserOff(){ pointer=false; dot.style.display='none'; }
-addEventListener('mousemove', e=>{ if(pointer){ dot.style.left=e.clientX+'px'; dot.style.top=e.clientY+'px'; return; }
+addEventListener('mousemove', e=>{ if(document.pointerLockElement) return; if(pointer){ dot.style.left=e.clientX+'px'; dot.style.top=e.clientY+'px'; return; }
   document.documentElement.style.cursor=''; document.body.style.cursor=''; clearTimeout(idle); idle=setTimeout(hideCur,1500); });
 addEventListener('keydown', e=>{ if(e.key.toLowerCase()!=='p' && !pointer) hideCur(); });
-document.addEventListener('fullscreenchange',()=>{ laserOff(); hideCur(); });
+let lx=innerWidth/2, ly=innerHeight/2;
+function lockCursor(){ try{ const r=document.documentElement.requestPointerLock({unadjustedMovement:false}); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
+document.addEventListener('fullscreenchange',()=>{ laserOff(); hideCur(); if(document.fullscreenElement) lockCursor(); else if(document.pointerLockElement) document.exitPointerLock(); });
+addEventListener('keydown',()=>{ if(document.fullscreenElement && !document.pointerLockElement) lockCursor(); });
+addEventListener('mousemove', e=>{ if(document.pointerLockElement && pointer){ lx=Math.min(innerWidth,Math.max(0,lx+e.movementX)); ly=Math.min(innerHeight,Math.max(0,ly+e.movementY)); dot.style.left=lx+'px'; dot.style.top=ly+'px'; } });
 laserOff();
 addEventListener('click', e=>{ if(e.target.closest('#help')){ help.style.display='none'; return; } if(blank.style.display==='block'){ blank.style.display='none'; return; } next(); });
 addEventListener('contextmenu', e=>{ e.preventDefault(); prev(); });
