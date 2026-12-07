@@ -56,7 +56,7 @@ function medians() { const D = ST.D; ST.med = D.classes.map((_, k) => D.features
 /* ---------------- console ---------------- */
 function buildConsole() {
   const D = ST.D;
-  $('#fam').innerHTML = [['lda', 'LDA', 'generative · Eq. 6'], ['softmax', 'Softmax', 'one joint model · Eq. 7'], ['ovr', 'One-vs-rest', `${D.classes.length} binary models`], ['ovo', 'One-vs-one', `${D.classes.length * (D.classes.length - 1) / 2} pairwise · Eq. 8`]]
+  $('#fam').innerHTML = [['lda', 'LDA', 'generative · Eq. 4'], ['softmax', 'Softmax', 'one joint model · Eq. 6'], ['ovr', 'One-vs-rest', `${D.classes.length} binary models`], ['ovo', 'One-vs-one', `${D.classes.length * (D.classes.length - 1) / 2} pairwise`]]
     .map(([f, n, s]) => `<button type="button" data-f="${f}">${n}<small>${s}</small></button>`).join('');
   $('#fam2').innerHTML = [['nb', 'Naive Bayes'], ['qda', 'QDA (curved)'], ['majority', 'Majority']].map(([f, n]) => `<button type="button" data-f="${f}">${n}</button>`).join('');
   $$('#fam button,#fam2 button').forEach(b => b.onclick = () => { const f = b.dataset.f, c = { family: f };
@@ -357,7 +357,7 @@ async function renderProj() { if (!ST.D || projBusy) return; const rows = gridRo
       [0.85, 0.9, 0.95].forEach(v => T(x, v.toFixed(2), L + (v - lo) / 0.1 * (R - L), h - 22, { a: 'center', px: 11 })); T(x, 'best Validation macro-F1 of each family', (L + R) / 2, h - 6, { a: 'center', px: 12, w: 600, c: INK }); }
     const best = k => bestOf([k]);
     $('#q3').innerHTML = `<p class="take">Discriminative beats generative; the multiclass wrapper matters little.</p>
-      <p class="ph">LDA models each variety as a Gaussian with one shared covariance (Eq. 6), then reads the boundary off that model. Logistic regression fits the boundary directly (Eq. 7). Softmax fits one joint model, one-vs-rest ${ST.D.classes.length} binary models, one-vs-one ${ST.D.classes.length * (ST.D.classes.length - 1) / 2} pairwise models with a vote (Eq. 8).</p>
+      <p class="ph">LDA models each variety as a Gaussian with one shared covariance (Eq. 4), then reads the boundary off that model. Logistic regression fits the boundary directly (Eq. 6). Softmax fits one joint model, one-vs-rest ${ST.D.classes.length} binary models, one-vs-one ${ST.D.classes.length * (ST.D.classes.length - 1) / 2} pairwise models with a vote.</p>
       <table><tr><th>Family</th><th>Best setting</th><th>Val. F1</th></tr>${fam.map(r => `<tr class="${r === rule ? 'sel' : ''}"><td>${FAM[r.cfg.family]}</td><td>${r.cfg.family === 'lda' ? 's = ' + r.cfg.s : r.cfg.C != null ? 'C = ' + fmtC(r.cfg.C) : '–'}</td><td>${fmt3(r.val)}</td></tr>`).join('')}</table>
       ${ST.D.project ? `<p class="note">scikit-learn (project): one-vs-one ${SK.sel.val.toFixed(3)}, softmax ${SK.softmax.val.toFixed(3)}, LDA ${SK.lda.val.toFixed(3)}, Naive Bayes ${SK.nb.val.toFixed(3)}, QDA ${SK.qda.val.toFixed(3)}.</p>` : ''}`;
     /* Q4 */

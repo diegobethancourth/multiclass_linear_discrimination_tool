@@ -224,10 +224,10 @@ const softmaxRow = s => { const m = Math.max(...s), e = s.map(v => Math.exp(v - 
 
 /* ---------- one call: fit a configuration ---------- */
 const FAMILIES = {
-  lda: { name: 'LDA', long: 'Linear discriminant analysis (generative, Eq. 6)', param: 's', linear: true },
-  softmax: { name: 'Softmax', long: 'Multinomial logistic regression (discriminative, Eq. 7)', param: 'C', linear: true },
+  lda: { name: 'LDA', long: 'Linear discriminant analysis (generative, Eq. 4)', param: 's', linear: true },
+  softmax: { name: 'Softmax', long: 'Multinomial logistic regression (discriminative, Eq. 6)', param: 'C', linear: true },
   ovr: { name: 'One-vs-rest', long: 'K binary logistic models, highest score wins', param: 'C', linear: true },
-  ovo: { name: 'One-vs-one', long: 'K(K−1)/2 pairwise logistic models, majority vote (Eq. 8)', param: 'C', linear: true },
+  ovo: { name: 'One-vs-one', long: 'K(K−1)/2 pairwise logistic models, majority vote', param: 'C', linear: true },
   nb: { name: 'Naive Bayes', long: 'Gaussian naive Bayes (baseline)', param: null, linear: false },
   qda: { name: 'QDA', long: 'Quadratic discriminant analysis, reg 0.1 (non-linear reference)', param: null, linear: false },
   majority: { name: 'Majority', long: 'Always the largest class (baseline)', param: null, linear: true },

@@ -12,7 +12,7 @@ Everything runs in the browser. Uploaded files never leave your computer.
 |---|---|
 | Q1 · Feature scaling | Standardised vs raw pixels: LDA is unchanged (every prediction identical), logistic regression does not converge on raw pixels. |
 | Q2 · Regularization | The inverse penalty C (logistic) and the covariance shrinkage s (LDA), with the Validation and Training path of each. |
-| Q3 · Formulations | LDA (Eq. 6), softmax (Eq. 7), one-vs-rest and one-vs-one (Eq. 8), against Naive Bayes, QDA and majority baselines. |
+| Q3 · Formulations | LDA (Eq. 4), softmax (Eqs. 6–7), one-vs-rest and one-vs-one (pairwise voting), against Naive Bayes, QDA and majority baselines. |
 | Q4 · Linear boundaries | The decision map on the two Fisher axes, and the gap between the best linear model and QDA. |
 | Q5 · Class errors | Confusion matrix, F1 per variety and the most-confused pairs (SIRA ↔ DERMASON). |
 
