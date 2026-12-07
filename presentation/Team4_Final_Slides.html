@@ -261,7 +261,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 2 DIGITAL TWIN ------------------------------------------------------ -->
 <section class="slide" data-steps="2" data-who="Diego" data-time="1:15"
  data-notes="&lt;b class=k&gt;Diego · 1:15&lt;/b&gt; Before any model: where do the numbers come from? &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; This is a digital twin of the camera system of Koklu and Ozkan, drawn to the dimensions in their paper. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; A closed box, lit from the top, so the grains cast no shadow. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; A Prosilica camera, 2048 by 1088 pixels, fixed 15 centimetres above the grains, on a dark background. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; The camera fires, and the image goes by Ethernet to MATLAB. 236 images gave the 13,611 grains. This has two consequences for us. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; First, every feature is in pixels, from one camera at one fixed distance. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑥]&lt;/b&gt; Second, it is a top-down silhouette: there is no height, and six of the seven varieties are white. So the information is size and shape. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑦]&lt;/b&gt; Dang will now show how one grain becomes sixteen numbers.">
-  <h2 class="t">1. Image Acquisition: A Digital Twin of the Camera System</h2>
+  <h2 class="t">2. Image Acquisition: A Digital Twin of the Camera System</h2>
   <p class="lede">Every number in the dataset was <b>measured in pixels</b> by one fixed camera. The twin is drawn to the dimensions reported by Koklu &amp; Ozkan (2020).</p>
   <div class="body cols cL">
     <div class="pane"><figure><div class="plot tint"><canvas id="cv-twin" data-scene="twin"></canvas></div>
@@ -284,7 +284,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 3 PIXELS TO FEATURES ------------------------------------------------ -->
 <section class="slide" data-steps="4" data-who="Dang" data-time="1:00"
  data-notes="&lt;b class=k&gt;Dang · 1:00&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Thank you, Diego. Here is one SIRA grain, processed live in the browser, the way the paper describes. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; The colour image becomes grayscale. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; The histogram has two peaks: the dark tray and the bright grain. Otsu&#x27;s method picks the threshold that separates them best. That is equation 1. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Above the threshold is the grain: a binary mask. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; From the mask we measure the area, the perimeter, the two axes, the convex hull and the bounding box: six measurements. The sixteen features are formulas of those six. That is the table. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑥]&lt;/b&gt; Our model scores the seven varieties: SIRA wins, DERMASON is second. Remember this pair.">
-  <h2 class="t">2. From Pixels to 16 Features, Measured Live</h2>
+  <h2 class="t">3. From Pixels to 16 Features, Measured Live</h2>
   <p class="lede">Run live on the simulated SIRA grain: grayscale → Otsu threshold → mask → six measurements → <b>16 formulas</b> → a variety.</p>
   <div class="body cols cL" >
     <div class="pane">
@@ -633,7 +633,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 4 DATASET ------------------------------------------------------------ -->
 <section class="slide" data-steps="2" data-who="Dang" data-time="0:50"
  data-notes="&lt;b class=k&gt;Dang · 0:50&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Repeat this for every grain, and you get the UCI file: 13,611 grains, sixteen features, no missing values. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; 68 rows were exact duplicates, all HOROZ. We removed them before the split, so 13,543 remain. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; The classes are imbalanced: DERMASON against BOMBAY is 6.8 to 1. So we select by macro-F1, not accuracy. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; On the right: many features are almost perfectly correlated. Area against ConvexArea is 0.99994. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; For a linear model, that makes the weights not unique. That is where regularization will matter.">
-  <h2 class="t">3. Dataset: Seven Varieties and Sixteen Redundant Features</h2>
+  <h2 class="t">4. Dataset: Seven Varieties and Sixteen Redundant Features</h2>
   <p class="lede">UCI Dry Bean: 13,611 grains, 16 features, no missing values. Sixteen features built from six measurements are <b>strongly redundant</b>.</p>
   <div class="body cols cR" >
     <div class="pane">
@@ -800,7 +800,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 5 DESIGN ------------------------------------------------------------ -->
 <section class="slide" data-steps="2" data-who="Dang" data-time="0:50"
  data-notes="&lt;b class=k&gt;Dang · 0:50&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Each dot is ten grains. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; One stratified split, seed 42: 70 percent training, 15 validation, 15 test, with the same class shares in each. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; Every learned step, including the scaler, is fitted on training only. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Models are compared on validation, with a selection rule written before any result. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; The test set stays locked until the end, and I opened it only once.">
-  <h2 class="t">4. Experimental Design: One Frozen Split, Test Locked</h2>
+  <h2 class="t">5. Experimental Design: One Frozen Split, Test Locked</h2>
   <p class="lede">Stratified 70 / 15 / 15 split (seed 42). Every learned step sees <b>Training only</b>; the selection rule was fixed before any result was seen.</p>
   <div class="body cols cLL">
     <div class="pane"><figure><div class="plot"><canvas id="cv-split" data-scene="split"></canvas></div>
@@ -830,7 +830,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 6 LINEAR DISCRIMINANT ---------------------------------------------- -->
 <section class="slide" data-steps="1" data-who="Dang" data-time="1:00"
  data-notes="&lt;b class=k&gt;Dang · 1:00&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; To see sixteen dimensions, we project the grains on the two Fisher directions: LD1 is size, LD2 is elongation. Follow the black grain. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; A linear discriminant gives each variety a score, equation 3: a weighted sum of the features, plus a bias. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; The bars are the seven scores. The tallest bar decides the region. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; When the grain crosses a line, two scores are equal. That equality is linear in x, so every boundary is straight and every region is convex. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; LDA and logistic regression give this same rule. They differ only in how they estimate the weights.">
-  <h2 class="t">5. Assigned Method: One Score per Variety, Largest Score Wins</h2>
+  <h2 class="t">6. Assigned Method: One Score per Variety, Largest Score Wins</h2>
   <p class="lede">Follow the black grain: its seven scores are the <b>bars</b>; the largest score names its <b>region</b>, and two equal scores draw a <b>straight boundary</b>.</p>
   <div class="body cols cLL" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-probe" data-scene="probe"></canvas></div>
@@ -1461,7 +1461,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 7 FORMULATIONS ------------------------------------------------------ -->
 <section data-q="3" class="slide" data-steps="3" data-who="Dang" data-time="0:50"
  data-notes="&lt;b class=k&gt;Dang · 0:50&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Same grains, four ways to draw the boundaries. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; LDA. Softmax: one joint model. One-versus-rest: seven binary models. And one-versus-one: twenty-one pairwise models that vote. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; On the right, the real results with all sixteen features. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Every logistic formulation beats LDA by one to one and a half points, and one-versus-one is best, at 0.935. The dashed line is the Gaussian Naive Bayes baseline.">
-  <h2 class="t">6. Multiclass Formulations: Four Ways to Draw the Boundaries</h2>
+  <h2 class="t">7. Multiclass Formulations: Four Ways to Draw the Boundaries</h2>
   <p class="lede"><b>Q3</b> · LDA and logistic regression give the same kind of rule; the <b>formulation</b> decides how the seven varieties are combined.</p>
   <div class="body cols c2" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-form" data-scene="form"></canvas></div>
@@ -1845,7 +1845,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 8 SCALING + REGULARIZATION ----------------------------------------- -->
 <section data-q="1,2" class="slide" data-steps="3" data-who="Dang" data-time="0:40"
  data-notes="&lt;b class=k&gt;Dang · 0:40&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Questions one and two. The feature ranges differ by fifty million times. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; LDA does not care: the rescaling cancels in its formula, so its predictions are identical. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; Logistic regression without scaling does not converge: 0.829. With standard scaling: 0.930. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Regularization: from C of 0.1 to ten thousand, the score is flat. The penalty stabilises the weights, not the accuracy. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; So, the answer to question 1: scaling is required for logistic regression, and irrelevant for LDA. And to question 2: the penalty stabilises the weights. Back to Diego for the selection.">
-  <h2 class="t">7. Feature Scaling and Regularization</h2>
+  <h2 class="t">8. Feature Scaling and Regularization</h2>
   <p class="lede"><b>Q1 and Q2</b> · Does scaling change what is learned, and what does the penalty <b>actually</b> do?</p>
   <div class="body cols c2" >
     <div class="pane">
@@ -1866,7 +1866,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 9 SELECTION --------------------------------------------------------- -->
 <section data-q="3" class="slide" data-steps="2" data-who="Diego" data-time="0:50"
  data-notes="&lt;b class=k&gt;Diego · 0:50&lt;/b&gt; Thank you, Dang. &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Our pre-registered rule selects one-versus-one logistic regression, with C equal to 100: the red box at the top right. That is twenty-one logistic regression models, one per pair of varieties, that vote. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; Is it really better than softmax? McNemar&#x27;s test looks only at the grains where the two models disagree, like coin flips. Table 6 shows the four cases; only the two disagreement cells count. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; In gold, sixteen grains only our selected model gets right. In grey, ten only softmax gets right. p equals 0.33: they are tied. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Below, our model against LDA: 71 to 31, p equals 9 times ten to the minus five. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; And against the Gaussian Naive Bayes baseline: 90 to 34, p equals 5 times ten to the minus seven. Both gaps are real. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑥]&lt;/b&gt; Table 5 sums up the three tests of our one-versus-one logistic model: only the gap to softmax is not significant. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑦]&lt;/b&gt; So, the answer to question 3: discriminative fitting beats LDA, and one-versus-one is the best formulation, tied with softmax.">
-  <h2 class="t">8. Model Selection on Validation</h2>
+  <h2 class="t">9. Model Selection on Validation</h2>
   <p class="lede"><b>Q3, continued</b> · The rule picks the highest Validation macro-F1; McNemar's test asks whether the winner really differs from the runners-up.</p>
   <div class="body cols cL" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-coins" data-scene="coins"></canvas></div>
@@ -2080,7 +2080,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 10 OVERLAPS ----------------------------------------------------------- -->
 <section data-q="4" class="slide" data-steps="2" data-who="Diego" data-time="1:00"
  data-notes="&lt;b class=k&gt;Diego · 1:00&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Question four: are straight boundaries enough? &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; On the validation grains, BOMBAY sits alone, along the size direction. Zooming in, SIRA, DERMASON and SEKER touch. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; On the right, every confused pair: the distance of each grain to the boundary of its pair. Where the two colours overlap around zero, the grains are ambiguous. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; SIRA against DERMASON is by far the widest overlap: 65 validation grains called the other. BARBUNYA against CALI is second, with 21. Neither QDA nor any formulation removed these overlaps. So they are a property of the features, not of the boundary. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; So, the answer to question 4: yes, straight boundaries are enough. The limit is the overlap between varieties.">
-  <h2 class="t">9. Linear Decision Boundaries: Where Each Pair Overlaps</h2>
+  <h2 class="t">10. Linear Decision Boundaries: Where Each Pair Overlaps</h2>
   <p class="lede"><b>Q4</b> · Straight boundaries separate most varieties; the errors live where <b>two varieties overlap</b>.</p>
   <div class="body cols c2" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-zoom" data-scene="zoom"></canvas></div>
@@ -2097,7 +2097,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 11 TEST ------------------------------------------------------------- -->
 <section data-q="all" class="slide" data-steps="2" data-who="Diego" data-time="1:00"
  data-notes="&lt;b class=k&gt;Diego · 1:00&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; After the model was frozen, Dang evaluated the four pipelines once, on the 2,032 test grains. Nothing was retrained or tuned. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; On test, the selected model reaches 92.2 percent accuracy and macro-F1 0.936, against 0.935 on validation. The ranking held. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; McNemar: significantly better than LDA and the baseline, and tied with softmax, five against six. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; We re-ran it with scikit-learn 1.9.1, the version used to develop the models, and all 2,032 predictions were identical.">
-  <h2 class="t">10. Final Evaluation on Test: The Ranking Holds</h2>
+  <h2 class="t">11. Final Evaluation on Test: The Ranking Holds</h2>
   <p class="lede">The four frozen pipelines, applied <b>once</b> to the 2,032 raw Test grains after reproducing every Validation result. No refit, no tuning.</p>
   <div class="body cols cL">
     <div class="pane"><figure><div class="plot"><canvas id="cv-vt" data-scene="valtest"></canvas></div>
@@ -2124,7 +2124,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 12 TEST ERRORS ------------------------------------------------------ -->
 <section data-q="5" class="slide" data-steps="2" data-who="Diego" data-time="1:00"
  data-notes="&lt;b class=k&gt;Diego · 1:00&lt;/b&gt; &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Rows are the true varieties, columns the predictions. The diagonal is correct. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; BOMBAY is perfect. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; The largest error: 44 DERMASON called SIRA, and 39 SIRA called DERMASON. That is 83 of the 158 mistakes: 52.5 percent. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; SIRA is the hardest variety, with an F1 of 0.864. The paper&#x27;s SVM shows the same weakness. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; Our limits: one-versus-one is tied with softmax; LDA&#x27;s equal-covariance assumption is violated; and all grains come from one camera. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑥]&lt;/b&gt; So, the answer to question 5: BOMBAY is perfect, and SIRA with DERMASON make about half of the test errors.">
-  <h2 class="t">11. Class-Specific Errors on Test and Limitations</h2>
+  <h2 class="t">12. Class-Specific Errors on Test and Limitations</h2>
   <p class="lede"><b>Q5</b> · Which varieties are confused on Test, and why.</p>
   <div class="body cols c2" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-cm" data-scene="cm"></canvas></div>
@@ -2142,7 +2142,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 13 GENERALIZABILITY --------------------------------------------------- -->
 <section class="slide" data-steps="2" data-who="Diego" data-time="1:00"
  data-notes="&lt;b class=k&gt;Diego · 1:00&lt;/b&gt; Generalizability, in two checks that never touch the test file. &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; First: is the ranking an accident of one split? We re-split training and validation twenty times. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; One-versus-one was first 17 times, and above LDA and the baseline every time. But its edge over softmax is smaller than the spread. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; Second: the same workflow, unchanged, on other data. On Digits, the order repeats: logistic 0.985, LDA 0.959, Naive Bayes 0.743. Wine is too small to rank: 178 samples, and every model scores between 0.96 and 1.00. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; As an outside reference, the original paper reports 93.13 percent with a non-linear cubic SVM. Our linear model reaches 92.2, on an untouched test set. Different protocols, so a reference, not a ranking. But both find the same SIRA–DERMASON weakness.">
-  <h2 class="t">12. Generalizability: Does the Workflow Carry Over?</h2>
+  <h2 class="t">13. Generalizability: Does the Workflow Carry Over?</h2>
   <p class="lede">Two checks that never read the Test file, plus one external reference on the same data.</p>
   <div class="body cols c2" >
     <div class="pane"><figure><div class="plot"><canvas id="cv-g1" data-scene="g1"></canvas></div>
@@ -2164,7 +2164,7 @@ canvas.net{position:absolute;left:0;top:0;width:100%;height:calc(var(--sh)*13/10
 <!-- 14 CONCLUSIONS -------------------------------------------------------- -->
 <section data-q="all" class="slide" data-steps="0" data-who="Diego" data-time="1:15"
  data-notes="&lt;b class=k&gt;Diego · 1:15&lt;/b&gt; To conclude, from the camera to the test. &lt;b style=&quot;color:#E3A80B&quot;&gt;[①]&lt;/b&gt; Scaling matters for logistic regression only. &lt;b style=&quot;color:#E3A80B&quot;&gt;[②]&lt;/b&gt; Regularization stabilises the weights, not the accuracy. &lt;b style=&quot;color:#E3A80B&quot;&gt;[③]&lt;/b&gt; Discriminative fitting beats LDA, because its covariance assumption fails. &lt;b style=&quot;color:#E3A80B&quot;&gt;[④]&lt;/b&gt; Straight boundaries are enough: the best linear model beats QDA. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑤]&lt;/b&gt; The remaining errors are the SIRA–DERMASON overlap, which a top-down silhouette cannot resolve. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑥]&lt;/b&gt; Test macro-F1 0.936, the same as validation, and significantly above LDA and the baseline. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑦]&lt;/b&gt; Our main message: how the linear boundary is estimated matters more than whether it is linear. &lt;b style=&quot;color:#E3A80B&quot;&gt;[⑧]&lt;/b&gt; The virtual lab code at the bottom opens the Bean Classification Lab, where every number in this talk can be reproduced. Thank you. Dang and I are happy to take your questions. &lt;b&gt;[Q&amp;A: 2 minutes]&lt;/b&gt;">
-  <h2 class="t">13. Conclusions</h2>
+  <h2 class="t">14. Conclusions</h2>
   <p class="lede">From the camera to the Test set: the answers to the five Topic 8 questions, <b>Q1–Q5</b>.</p>
   <div class="body cols cLL" >
     <div class="pane">
@@ -3104,7 +3104,7 @@ SC.concept = { steps:[0], dur:()=>3600, draw(ctx,w,h,st,p){
   const N=[
     {t:'Q1 · Feature scaling',a:'Required for logistic (Eq. 6): 0.83 → 0.93. No effect on LDA (Eq. 4).',x:.16,y:.13},
     {t:'Q2 · Regularization',a:'Flat accuracy for C = 0.1 … 10⁴; the penalty stabilises the weights.',x:.84,y:.13},
-    {t:'Q3 · Formulations',a:'Discriminative (Eq. 6) beats LDA (Eq. 4) by 1–1.5 points; one-vs-one ≈ softmax.',x:.15,y:.57},
+    {t:'Q3 · Formulations',a:'Logistic (Eq. 6) beats LDA (Eq. 4) by 1–1.5 points; one-vs-one ≈ softmax.',x:.15,y:.57},
     {t:'Q4 · Linear boundaries',a:'Enough: best linear 0.935 > QDA 0.928.',x:.85,y:.57},
     {t:'Q5 · Class errors',a:'BOMBAY perfect; SIRA ↔ DERMASON = 52.5% of Test errors.',x:.27,y:.89},
     {t:'Test result',a:'macro-F1 0.936 vs LDA 0.920 and NB 0.904 (p < 0.001).',x:.73,y:.89,gold:1},
